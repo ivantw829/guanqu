@@ -1,5 +1,6 @@
 /* 專案介紹頁（/about/）。基本樣式沿用 ../pages.css */
 .about { max-width: 960px; }
+.about section { scroll-margin-top: 72px; } /* 頁首固定在上方，錨點捲動時不要被擋住 */
 
 .hero {
   display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 32px;
@@ -41,6 +42,10 @@ code { padding: 1px 5px; border-radius: 6px; background: var(--bg); font-size: .
 
 .plain { margin: 0 0 8px; padding-left: 1.2em; }
 .plain li { margin-bottom: 4px; }
+
+.qr { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 12px; border-radius: 12px; background: var(--bg); }
+.qr img { flex: none; display: block; width: 132px; height: 132px; image-rendering: pixelated; }
+.qr p { margin: 0; font-size: 14px; color: var(--ink-2); }
 
 /* 觸控裝置（多半是手機）不顯示「請用手機打開」的提示 */
 @media (pointer: coarse) { .desktop-only { display: none; } }

@@ -62,6 +62,7 @@ npm run serve          # http://localhost:8730/
 npm run check          # 檢查 JS 語法，並檢查 public/data/ 的資料完整、彼此對得上
 npm run brand          # 重新產生圖示與分享預覽圖（需要 macOS 的 Google Chrome）
 npm run screenshots    # 重新產生 README 截圖與分享預覽圖的手機畫面（需要 Google Chrome，並先 npm run serve）
+npm run qr             # 重新產生介紹頁的 QR code（public/about/qr.svg，指向 /about/#download）
 ```
 
 - `public/` 就是整個網站。推到 `main` 後，GitHub Actions（`.github/workflows/pages.yml`）會先跑 `npm run check`，通過才部署到 GitHub Pages；PR 也會跑檢查。**定位功能需要 HTTPS**（localhost 除外）。
