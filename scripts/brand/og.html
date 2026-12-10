@@ -9,39 +9,42 @@
     font-family: "PingFang TC", "Noto Sans TC", sans-serif;
     color: #fff;
     background:
-      radial-gradient(900px 600px at 85% 110%, rgba(37, 99, 235, .55), transparent 60%),
-      linear-gradient(160deg, #1f3c6e 0%, #14284b 55%, #0e1d38 100%);
+      radial-gradient(760px 520px at 88% 105%, rgba(30, 79, 214, .75), transparent 62%),
+      linear-gradient(150deg, #1a3a7a 0%, #0d2554 52%, #081a3d 100%);
     position: relative;
   }
-  /* 背景的轄區線條 */
-  .grid { position: absolute; inset: 0; opacity: .13; }
-  .left { position: absolute; left: 84px; top: 92px; width: 640px; }
-  .brand { display: flex; align-items: center; gap: 26px; }
-  .brand img { width: 120px; height: 120px; filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .35)); }
-  .brand h1 { font-size: 128px; font-weight: 800; letter-spacing: .04em; line-height: 1; }
-  .tagline { margin-top: 44px; font-size: 52px; font-weight: 700; line-height: 1.3; }
-  .tagline em { font-style: normal; color: #7fb0ff; }
-  .desc { margin-top: 18px; font-size: 27px; color: #c7d4ea; line-height: 1.6; }
-  .chips { display: flex; gap: 12px; margin-top: 34px; }
+  /* 背景：村里界般的細線，加上一個放大的「匚」 */
+  .bg { position: absolute; inset: 0; }
+  .left { position: absolute; left: 84px; top: 86px; width: 640px; }
+  .brand { display: flex; align-items: center; gap: 28px; }
+  .brand img { width: 124px; height: 124px; filter: drop-shadow(0 12px 26px rgba(0, 0, 0, .4)); }
+  .brand h1 { font-size: 132px; font-weight: 800; letter-spacing: .04em; line-height: 1; }
+  .tagline { margin-top: 46px; font-size: 54px; font-weight: 700; line-height: 1.3; }
+  .tagline em { font-style: normal; color: #fbbf24; }
+  .desc { margin-top: 16px; font-size: 27px; color: #c4d2ec; line-height: 1.6; }
+  .chips { display: flex; gap: 12px; margin-top: 32px; }
   .chip { padding: 9px 20px; border-radius: 99px; background: rgba(255, 255, 255, .1); border: 1.5px solid rgba(255, 255, 255, .22); font-size: 23px; font-weight: 600; }
-  .url { position: absolute; left: 84px; bottom: 46px; font-size: 22px; color: #8fa6c9; letter-spacing: .02em; }
+  .chip::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #fbbf24; margin-right: 10px; vertical-align: 3px; }
+  .url { position: absolute; left: 84px; bottom: 44px; font-size: 22px; color: #8ea4cc; letter-spacing: .02em; }
   .phone {
-    position: absolute; right: 86px; top: 56px; width: 330px; height: 714px;
-    border-radius: 46px; background: #0b1426; padding: 11px;
-    box-shadow: 0 30px 80px rgba(0, 0, 0, .5), 0 0 0 2px rgba(255, 255, 255, .12) inset;
+    position: absolute; right: 86px; top: 54px; width: 330px; height: 714px;
+    border-radius: 46px; background: #050d1f; padding: 11px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .55), 0 0 0 2px rgba(255, 255, 255, .14) inset;
+    transform: rotate(3deg); transform-origin: 50% 0;
   }
   .phone .screen { width: 100%; height: 100%; border-radius: 36px; overflow: hidden; background: #fff; }
   .phone img { width: 100%; display: block; }
 </style>
 </head>
 <body>
-  <svg class="grid" viewBox="0 0 1200 630" preserveAspectRatio="none">
-    <g fill="none" stroke="#9cc0ff" stroke-width="2">
-      <path d="M-20 180 160 120 300 210 470 150 640 230 820 170"/>
-      <path d="M-20 420 120 360 260 450 420 390 560 470 700 420"/>
-      <path d="M200 -20 230 130 160 300 250 470 210 650"/>
-      <path d="M520 -20 480 160 560 320 500 500 560 650"/>
+  <svg class="bg" viewBox="0 0 1200 630">
+    <g fill="none" stroke="#9cc0ff" stroke-width="2" opacity=".12">
+      <path d="M-20 190 150 130 300 220 470 160 640 240 820 180"/>
+      <path d="M-20 430 120 370 260 460 420 400 560 480 700 430"/>
+      <path d="M200 -20 230 140 160 310 250 480 210 650"/>
+      <path d="M520 -20 480 170 560 330 500 510 560 650"/>
     </g>
+    <path d="M1180 -40H760v700h420" fill="none" stroke="#fff" stroke-width="64" stroke-linejoin="round" opacity=".05"/>
   </svg>
   <div class="left">
     <div class="brand"><img src="icon.svg" alt=""><h1>找管區</h1></div>

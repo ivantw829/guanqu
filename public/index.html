@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#14284b">
+  <meta name="theme-color" content="#0d2554">
   <meta name="description" content="找管區：一鍵定位，查出你所在的地方歸哪個派出所、哪個分局管，並在地圖上看到轄區範圍。">
   <title>找管區｜這裡歸哪個派出所管？</title>
   <meta name="application-name" content="找管區">
@@ -14,46 +14,59 @@
   <meta property="og:description" content="一鍵定位，查出你所在的地方歸哪個派出所、哪個分局管，並在地圖上看到轄區範圍。">
   <meta property="og:url" content="https://ivantw829.github.io/guanqu/">
   <meta property="og:locale" content="zh_TW">
-  <meta property="og:image" content="https://ivantw829.github.io/guanqu/og-image.png">
+  <meta property="og:image" content="https://ivantw829.github.io/guanqu/og-image.jpg">
+  <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="找管區：這裡歸哪個派出所管？">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="找管區｜這裡歸哪個派出所管？">
   <meta name="twitter:description" content="一鍵定位，查出你所在的地方歸哪個派出所、哪個分局管，並在地圖上看到轄區範圍。">
-  <meta name="twitter:image" content="https://ivantw829.github.io/guanqu/og-image.png">
+  <meta name="twitter:image" content="https://ivantw829.github.io/guanqu/og-image.jpg">
+  <link rel="canonical" href="https://ivantw829.github.io/guanqu/">
+  <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="mask-icon" href="mark.svg" color="#0d2554">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
   <link rel="stylesheet" href="style.css">
+  <script src="vendor/leaflet/leaflet.js" defer></script>
+  <script src="vendor/maplibre/maplibre-gl.js" defer></script>
+  <script src="vendor/maplibre/leaflet-maplibre-gl.js" defer></script>
+  <script src="app.js" defer></script>
 </head>
 <body>
-  <div id="map" aria-label="地圖"></div>
+  <div id="map" role="application" aria-label="地圖：點任何地方查詢那裡的轄區"></div>
 
   <header class="topbar">
-    <img src="icon.svg" alt="" class="topbar-icon">
+    <img src="icon.svg" alt="" class="topbar-icon" width="30" height="30">
     <h1>找管區</h1>
     <button type="button" class="icon-btn" id="infoBtn" aria-label="關於找管區">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 10.5v6M12 7.2v.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
   </header>
 
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
   <button type="button" class="locate-btn" id="locateBtn" aria-label="定位我的位置">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.6" fill="currentColor"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
   </button>
 
-  <section class="sheet" id="sheet" aria-live="polite">
+  <noscript><div class="noscript">找管區需要開啟 JavaScript 才能使用。</div></noscript>
+
+  <section class="sheet" id="sheet" aria-live="polite" aria-label="查詢結果">
     <button type="button" class="sheet-handle" id="sheetHandle" aria-label="展開或收合資訊卡"><span></span></button>
     <div class="sheet-body" id="sheetBody">
       <!-- 由 app.js 填入 -->
     </div>
   </section>
 
-  <dialog id="about">
-    <h2>關於找管區</h2>
+  <dialog id="about" aria-labelledby="aboutTitle">
+    <form method="dialog" class="dialog-close"><button class="icon-btn" aria-label="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></form>
+    <h2 id="aboutTitle">關於找管區</h2>
     <p>定位你現在的位置，查出這裡歸哪個派出所（分駐所）、哪個分局管。也可以直接點地圖上的任何地方查詢。</p>
     <h3>轄區是怎麼算的</h3>
     <p>目前沒有全國統一的派出所轄區界線開放資料，所以轄區是推估的：派出所所在的村里歸該所管，其他村里歸同一鄉鎮市區內最近的派出所。多數情況會對，但也可能和實際轄區不同。<strong>正式的轄區以各縣市警察局公告為準。</strong></p>
@@ -65,14 +78,10 @@
     </ul>
     <p class="muted" id="dataDate"></p>
     <h3>隱私</h3>
-    <p>你的位置只在手機上計算，不會傳到任何伺服器。</p>
+    <p>你的位置只在手機上計算，不會傳到任何伺服器。只有在你按「分享」時，查詢的位置才會放進分享連結裡。</p>
     <p class="emergency-note">遇到緊急狀況，請直接撥打 <a href="tel:110">110</a>。</p>
     <form method="dialog"><button class="btn btn-primary btn-block">知道了</button></form>
   </dialog>
 
-  <script src="vendor/leaflet/leaflet.js"></script>
-  <script src="vendor/maplibre/maplibre-gl.js"></script>
-  <script src="vendor/maplibre/leaflet-maplibre-gl.js"></script>
-  <script src="app.js"></script>
 </body>
 </html>

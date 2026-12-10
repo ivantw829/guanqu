@@ -1,8 +1,10 @@
 :root {
-  --navy: #14284b;
-  --navy-2: #1f3c6e;
-  --blue: #2563eb;
+  /* 品牌色：和 logo 一致 */
+  --navy: #0d2554;
+  --navy-2: #1a3a7a;
+  --blue: #1e4fd6;
   --blue-soft: #e8efff;
+  --gold: #fbbf24;
   --ink: #18202e;
   --ink-2: #4a5568;
   --ink-3: #7a8699;
@@ -15,6 +17,7 @@
   --amber-soft: #fef3c7;
   --radius: 18px;
   --sheet-peek: 46vh;
+  --vh: 100vh;
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-t: env(safe-area-inset-top, 0px);
   font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
@@ -22,7 +25,11 @@
   -webkit-text-size-adjust: 100%;
 }
 
+@supports (height: 100dvh) { :root { --sheet-peek: 46dvh; --vh: 100dvh; } }
+
 * { box-sizing: border-box; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+#map:focus-visible { outline-offset: -3px; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg-2); }
 button { font: inherit; color: inherit; }
 
@@ -39,14 +46,15 @@ button { font: inherit; color: inherit; }
   border-radius: 14px;
   box-shadow: 0 2px 12px rgba(20, 40, 75, .14);
 }
-.topbar-icon { width: 28px; height: 28px; }
+.topbar-icon { width: 30px; height: 30px; flex: none; }
 .topbar h1 { flex: 1; margin: 0; font-size: 17px; font-weight: 700; letter-spacing: .02em; color: var(--navy); }
 .icon-btn {
   width: 36px; height: 36px; border: 0; border-radius: 10px; background: transparent;
   display: grid; place-items: center; color: var(--ink-2); cursor: pointer;
 }
 .icon-btn svg { width: 22px; height: 22px; }
-.icon-btn:active { background: var(--bg-2); }
+.icon-btn:hover { background: var(--bg-2); }
+.icon-btn:active { background: var(--line); }
 
 /* ---------- 定位按鈕 ---------- */
 .locate-btn {
@@ -55,11 +63,12 @@ button { font: inherit; color: inherit; }
   width: 56px; height: 56px; border-radius: 50%; border: 0;
   background: var(--blue); color: #fff; cursor: pointer;
   display: grid; place-items: center;
-  box-shadow: 0 6px 18px rgba(37, 99, 235, .4);
+  box-shadow: 0 6px 18px rgba(30, 79, 214, .4);
   transition: bottom .25s ease, transform .1s;
 }
 .locate-btn svg { width: 26px; height: 26px; }
 .locate-btn:active { transform: scale(.94); }
+.locate-btn:hover { background: #1a45bd; }
 .locate-btn.busy svg { animation: spin 1.2s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -67,7 +76,7 @@ button { font: inherit; color: inherit; }
 .sheet {
   position: fixed; z-index: 700; left: 0; right: 0; bottom: 0;
   height: var(--sheet-h, var(--sheet-peek));
-  max-height: calc(100vh - 80px - var(--safe-t));
+  max-height: calc(var(--vh) - 80px - var(--safe-t));
   background: var(--bg);
   border-radius: var(--radius) var(--radius) 0 0;
   box-shadow: 0 -4px 24px rgba(20, 40, 75, .16);
@@ -75,14 +84,14 @@ button { font: inherit; color: inherit; }
   transition: height .25s ease;
 }
 body.sheet-collapsed { --sheet-h: 150px; }
-body.sheet-expanded { --sheet-h: 82vh; }
+body.sheet-expanded { --sheet-h: calc(var(--vh) * .82); }
 .sheet-handle {
   flex: none; height: 26px; border: 0; background: transparent; cursor: pointer;
   display: grid; place-items: center; touch-action: none;
 }
 .sheet-handle span { width: 40px; height: 5px; border-radius: 3px; background: #cfd6e0; }
 .sheet-body {
-  flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
   padding: 0 18px calc(18px + var(--safe-b));
 }
 
@@ -107,7 +116,12 @@ body.sheet-expanded { --sheet-h: 82vh; }
 .btn-secondary { background: var(--blue-soft); color: var(--navy-2); }
 .btn-danger { background: var(--red); color: #fff; }
 .btn-block { width: 100%; }
-.btn:active { filter: brightness(.92); }
+.btn-ghost { background: transparent; color: var(--ink-2); border: 1px solid var(--line); min-height: 40px; font-size: 14px; }
+.btn:hover { filter: brightness(.96); }
+.btn:active { filter: brightness(.9); }
+
+.share-row { display: flex; gap: 8px; margin: 12px 0 0; }
+.share-row .btn { flex: 1; }
 
 .facts { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .facts li { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
@@ -154,11 +168,17 @@ body.sheet-expanded { --sheet-h: 82vh; }
 
 /* ---------- 地圖標記 ---------- */
 .me-dot {
-  width: 18px; height: 18px; border-radius: 50%;
+  position: relative; width: 18px; height: 18px; border-radius: 50%;
   background: var(--blue); border: 3px solid #fff;
-  box-shadow: 0 0 0 2px rgba(37, 99, 235, .35), 0 2px 6px rgba(0, 0, 0, .3);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .3);
 }
-.pin { width: 30px; height: 40px; }
+.me-dot::after {
+  content: ""; position: absolute; inset: -3px; border-radius: 50%;
+  background: rgba(30, 79, 214, .45); animation: pulse 2s ease-out infinite; z-index: -1;
+}
+@keyframes pulse { from { transform: scale(1); opacity: 1; } to { transform: scale(3.2); opacity: 0; } }
+.pin { width: 34px; height: 44px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .35)); }
+.pin svg { width: 100%; height: 100%; display: block; }
 .station-icon {
   display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
   background: #fff; border: 2px solid var(--navy-2); color: var(--navy-2);
@@ -182,11 +202,13 @@ body.sheet-expanded { --sheet-h: 82vh; }
 
 /* ---------- 關於對話框 ---------- */
 dialog {
-  width: min(92vw, 460px); max-height: 86vh; border: 0; border-radius: var(--radius);
+  width: min(92vw, 460px); max-height: calc(var(--vh) * .86); position: relative; border: 0; border-radius: var(--radius);
   padding: 20px 20px 16px; color: var(--ink); line-height: 1.65; font-size: 15px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, .3);
 }
 dialog::backdrop { background: rgba(10, 20, 40, .45); }
+dialog .dialog-close { position: absolute; top: 10px; right: 10px; margin: 0; }
+dialog h2 { padding-right: 40px; }
 dialog h2 { margin: 0 0 8px; font-size: 20px; color: var(--navy); }
 dialog h3 { margin: 16px 0 4px; font-size: 15px; color: var(--navy-2); }
 dialog p, dialog ul { margin: 0 0 8px; }
@@ -207,4 +229,25 @@ dialog .emergency-note a { color: var(--red); font-weight: 700; }
   .locate-btn { bottom: 28px; right: 20px; }
   .leaflet-bottom { bottom: 0; }
   .leaflet-top { top: 0; }
+}
+
+/* ---------- 提示訊息 ---------- */
+.toast {
+  position: fixed; z-index: 900; left: 50%; top: calc(72px + var(--safe-t));
+  transform: translate(-50%, -8px); opacity: 0; pointer-events: none;
+  max-width: calc(100vw - 32px); padding: 10px 16px; border-radius: 99px;
+  background: rgba(13, 37, 84, .94); color: #fff; font-size: 14px; font-weight: 600;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .2);
+  transition: opacity .2s, transform .2s;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+.noscript {
+  position: fixed; z-index: 1000; inset: auto 16px 16px; padding: 16px; border-radius: 12px;
+  background: var(--amber-soft); color: #6b3d06; font-size: 15px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .me-dot::after { display: none; }
 }

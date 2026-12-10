@@ -284,7 +284,8 @@ const index = {
   counties: [...counties.values()].map((e) => ({ ...e, bbox: e.bbox.map((n) => +n.toFixed(5)) })),
 };
 fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(index));
-fs.writeFileSync(path.join(OUT, 'stations.json'), JSON.stringify(stations.map(({ id, ...s }) => s)));
+// 前端用不到 id（就是陣列位置）和英文名稱，不輸出以減少下載量
+fs.writeFileSync(path.join(OUT, 'stations.json'), JSON.stringify(stations.map(({ id, en, ...s }) => s)));
 
 let total = 0;
 for (const dir of ['', 'v', 'z']) for (const f of fs.readdirSync(path.join(OUT, dir))) {
