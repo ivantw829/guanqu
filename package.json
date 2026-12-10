@@ -4,11 +4,12 @@
   "description": "找管區：定位所在位置，查詢負責的派出所與轄區範圍",
   "scripts": {
     "fetch-data": "scripts/fetch-data.sh",
-    "build-data": "node scripts/build-data.mjs",
-    "vendor": "mkdir -p public/vendor/leaflet public/vendor/maplibre && cp -R node_modules/leaflet/dist/leaflet.js node_modules/leaflet/dist/leaflet.css node_modules/leaflet/dist/images public/vendor/leaflet/ && cp node_modules/maplibre-gl/dist/maplibre-gl.js node_modules/maplibre-gl/dist/maplibre-gl.css node_modules/@maplibre/maplibre-gl-leaflet/leaflet-maplibre-gl.js public/vendor/maplibre/",
+    "build-data": "node scripts/build-data.mjs && node scripts/build-pages.mjs",
+    "build-pages": "node scripts/build-pages.mjs",
+    "vendor": "mkdir -p public/vendor/leaflet public/vendor/maplibre && cp -R node_modules/leaflet/dist/leaflet.js node_modules/leaflet/dist/leaflet.css node_modules/leaflet/dist/images public/vendor/leaflet/ && cp node_modules/leaflet/LICENSE public/vendor/leaflet/LICENSE.txt && cp node_modules/maplibre-gl/dist/maplibre-gl.js node_modules/maplibre-gl/dist/maplibre-gl.css node_modules/@maplibre/maplibre-gl-leaflet/leaflet-maplibre-gl.js public/vendor/maplibre/ && cp node_modules/maplibre-gl/LICENSE.txt public/vendor/maplibre/LICENSE.txt && cp node_modules/@maplibre/maplibre-gl-leaflet/LICENSE public/vendor/maplibre/LICENSE-leaflet-maplibre-gl.txt",
     "serve": "python3 -m http.server 8730 --directory public",
     "brand": "scripts/brand/build.sh",
-    "check": "node --check public/app.js && node --check public/sw.js && node --check scripts/build-data.mjs"
+    "check": "node --check public/app.js && node --check public/sw.js && node --check scripts/build-data.mjs && node --check scripts/check-data.mjs && node --check scripts/build-pages.mjs && node scripts/check-data.mjs"
   },
   "author": "",
   "license": "MIT",
@@ -22,5 +23,8 @@
     "leaflet": "^1.9.4",
     "maplibre-gl": "^4.7.1"
   },
-  "private": true
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  }
 }

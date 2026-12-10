@@ -150,6 +150,18 @@ body.sheet-expanded { --sheet-h: calc(var(--vh) * .82); }
 .emergency .txt b { display: block; font-size: 15px; }
 .emergency .btn { min-height: 42px; padding: 0 16px; }
 
+.sms-report {
+  margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: var(--bg-2);
+  display: flex; align-items: center; gap: 12px;
+}
+.sms-report .txt { flex: 1; font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+.sms-report .txt b { display: block; font-size: 15px; color: var(--ink); }
+.btn-sms { background: var(--navy); color: #fff; min-height: 42px; padding: 0 14px; font-size: 15px; white-space: nowrap; }
+.sms-hint { font-size: 13px; color: var(--ink-2); line-height: 1.6; margin: 10px 0 0; }
+.sms-hint a { color: var(--navy); font-weight: 600; }
+
+.warn { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--amber-soft); color: #6b3d06; font-size: 13px; line-height: 1.6; }
+
 .note { font-size: 12px; color: var(--ink-3); line-height: 1.6; margin: 14px 0 0; }
 .note a { color: var(--ink-2); }
 
@@ -208,12 +220,21 @@ dialog {
 }
 dialog::backdrop { background: rgba(0, 0, 0, .45); }
 dialog .dialog-close { position: absolute; top: 10px; right: 10px; margin: 0; }
-dialog h2 { padding-right: 40px; }
-dialog h2 { margin: 0 0 8px; font-size: 20px; color: var(--navy); }
+dialog h2 { margin: 0 0 8px; padding-right: 40px; font-size: 20px; color: var(--navy); }
 dialog h3 { margin: 16px 0 4px; font-size: 15px; color: var(--navy-2); }
 dialog p, dialog ul { margin: 0 0 8px; }
 dialog ul { padding-left: 1.2em; }
 dialog .muted { color: var(--ink-3); font-size: 13px; }
+dialog a { color: var(--navy); }
+dialog h3 { scroll-margin-top: 12px; }
+.sms-list { list-style: none; padding: 0 !important; display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; font-size: 14px; }
+.sms-list li { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--line); }
+.sms-list span { color: var(--ink-2); }
+.sms-list a { font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 360px) { .sms-list { grid-template-columns: 1fr; } }
+.county-list { list-style: none; padding: 0 !important; display: flex; flex-wrap: wrap; gap: 6px; font-size: 14px; }
+.county-list a { display: inline-block; padding: 4px 10px; border-radius: 99px; background: var(--bg-2); text-decoration: none; }
+.county-list a:hover { background: var(--line); }
 dialog .emergency-note { margin: 14px 0; padding: 10px 12px; border-radius: 10px; background: var(--red-soft); color: #7a1a12; }
 dialog .emergency-note a { color: var(--red); font-weight: 700; }
 
@@ -246,6 +267,7 @@ dialog .emergency-note a { color: var(--red); font-weight: 700; }
   position: fixed; z-index: 1000; inset: auto 16px 16px; padding: 16px; border-radius: 12px;
   background: var(--amber-soft); color: #6b3d06; font-size: 15px;
 }
+.noscript a { color: inherit; font-weight: 700; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

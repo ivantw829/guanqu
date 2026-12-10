@@ -4,14 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#3a3a3c">
-  <meta name="description" content="找管區：一鍵定位，查出你所在的地方歸哪個派出所、哪個分局管，並在地圖上看到轄區範圍。">
-  <title>找管區｜這裡歸哪個派出所管？</title>
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="description" content="一鍵定位，查出你所在的地方歸哪個派出所、哪個分局管，並在地圖上看到轄區範圍。也能依縣市查詢全臺派出所的地址、電話，以及每個村里的管區派出所。">
+  <meta name="robots" content="max-image-preview:large">
+  <title>找管區｜派出所轄區查詢：這裡歸哪個派出所管？</title>
   <meta name="application-name" content="找管區">
   <meta name="apple-mobile-web-app-title" content="找管區">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="找管區">
-  <meta property="og:title" content="找管區｜這裡歸哪個派出所管？">
-  <meta property="og:description" content="一鍵定位，查出你所在的地方歸哪個派出所、哪個分局管，並在地圖上看到轄區範圍。">
+  <meta property="og:title" content="找管區｜派出所轄區查詢：這裡歸哪個派出所管？">
+  <meta property="og:description" content="一鍵定位，查出你所在的地方歸哪個派出所、哪個分局管，並在地圖上看到轄區範圍。也能依縣市查詢全臺派出所的地址、電話，以及每個村里的管區派出所。">
   <meta property="og:url" content="https://cop.asdtw.org/">
   <meta property="og:locale" content="zh_TW">
   <meta property="og:image" content="https://cop.asdtw.org/og-image.jpg">
@@ -20,10 +23,41 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="找管區：這裡歸哪個派出所管？">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="找管區｜這裡歸哪個派出所管？">
-  <meta name="twitter:description" content="一鍵定位，查出你所在的地方歸哪個派出所、哪個分局管，並在地圖上看到轄區範圍。">
+  <meta name="twitter:title" content="找管區｜派出所轄區查詢：這裡歸哪個派出所管？">
+  <meta name="twitter:description" content="一鍵定位，查出你所在的地方歸哪個派出所、哪個分局管，並在地圖上看到轄區範圍。也能依縣市查詢全臺派出所的地址、電話，以及每個村里的管區派出所。">
   <meta name="twitter:image" content="https://cop.asdtw.org/og-image.jpg">
   <link rel="canonical" href="https://cop.asdtw.org/">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://cop.asdtw.org/#website",
+        "url": "https://cop.asdtw.org/",
+        "name": "找管區",
+        "alternateName": "派出所轄區查詢",
+        "inLanguage": "zh-Hant-TW"
+      },
+      {
+        "@type": "WebApplication",
+        "@id": "https://cop.asdtw.org/#app",
+        "url": "https://cop.asdtw.org/",
+        "name": "找管區",
+        "description": "一鍵定位，查出你所在的地方歸哪個派出所、哪個分局管，並在地圖上看到轄區範圍。",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "需要開啟 JavaScript",
+        "inLanguage": "zh-Hant-TW",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TWD" },
+        "image": "https://cop.asdtw.org/og-image.jpg",
+        "screenshot": "https://cop.asdtw.org/og-image.jpg",
+        "isPartOf": { "@id": "https://cop.asdtw.org/#website" }
+      }
+    ]
+  }
+  </script>
   <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -55,7 +89,7 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.6" fill="currentColor"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
   </button>
 
-  <noscript><div class="noscript">找管區需要開啟 JavaScript 才能使用。</div></noscript>
+  <noscript><div class="noscript">地圖查詢需要開啟 JavaScript。也可以改用<a href="c/">各縣市派出所列表</a>查詢。</div></noscript>
 
   <section class="sheet" id="sheet" aria-live="polite" aria-label="查詢結果">
     <button type="button" class="sheet-handle" id="sheetHandle" aria-label="展開或收合資訊卡"><span></span></button>
@@ -68,8 +102,35 @@
     <form method="dialog" class="dialog-close"><button class="icon-btn" aria-label="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></form>
     <h2 id="aboutTitle">關於找管區</h2>
     <p>定位你現在的位置，查出這裡歸哪個派出所（分駐所）、哪個分局管。也可以直接點地圖上的任何地方查詢。</p>
+    <h3 id="countiesTitle">依縣市查詢派出所</h3>
+    <p>不想開定位的話，也可以依縣市、鄉鎮市區查詢各派出所的地址、電話，以及每個村里歸哪個派出所管。</p>
+    <ul class="county-list" aria-labelledby="countiesTitle">
+      <li><a href="c/63000/">臺北市</a></li>
+      <li><a href="c/65000/">新北市</a></li>
+      <li><a href="c/68000/">桃園市</a></li>
+      <li><a href="c/66000/">臺中市</a></li>
+      <li><a href="c/67000/">臺南市</a></li>
+      <li><a href="c/64000/">高雄市</a></li>
+      <li><a href="c/10017/">基隆市</a></li>
+      <li><a href="c/10018/">新竹市</a></li>
+      <li><a href="c/10020/">嘉義市</a></li>
+      <li><a href="c/10004/">新竹縣</a></li>
+      <li><a href="c/10005/">苗栗縣</a></li>
+      <li><a href="c/10007/">彰化縣</a></li>
+      <li><a href="c/10008/">南投縣</a></li>
+      <li><a href="c/10009/">雲林縣</a></li>
+      <li><a href="c/10010/">嘉義縣</a></li>
+      <li><a href="c/10013/">屏東縣</a></li>
+      <li><a href="c/10002/">宜蘭縣</a></li>
+      <li><a href="c/10015/">花蓮縣</a></li>
+      <li><a href="c/10014/">臺東縣</a></li>
+      <li><a href="c/10016/">澎湖縣</a></li>
+      <li><a href="c/09020/">金門縣</a></li>
+      <li><a href="c/09007/">連江縣</a></li>
+    </ul>
+    <p><a href="c/">全臺各縣市派出所列表</a></p>
     <h3>轄區是怎麼算的</h3>
-    <p>目前沒有全國統一的派出所轄區界線開放資料，所以轄區是推估的：派出所所在的村里歸該所管，其他村里歸同一鄉鎮市區內最近的派出所。多數情況會對，但也可能和實際轄區不同。<strong>正式的轄區以各縣市警察局公告為準。</strong></p>
+    <p>目前沒有全國統一的派出所轄區界線開放資料，所以轄區是推估的：派出所所在的村里歸該所管（同一個村里有兩個以上的所時，依離哪個所近切開），其他村里歸同一鄉鎮市區內最近的派出所。多數情況會對，但也可能和實際轄區不同。<strong>正式的轄區以各縣市警察局公告為準。</strong></p>
     <h3>資料來源</h3>
     <ul>
       <li>內政部警政署〈各縣(市)警察(分)局暨所屬分駐(派出)所地址資料〉</li>
@@ -77,8 +138,16 @@
       <li>底圖：OpenFreeMap、OpenMapTiles、OpenStreetMap 貢獻者</li>
     </ul>
     <p class="muted" id="dataDate"></p>
+    <h3 id="smsTitle">不方便說話時：簡訊報案</h3>
+    <p>各縣市警察局都有手機簡訊報案專線，聽語障人士和不方便出聲的民眾都能使用。請傳給<strong>事發地點所在縣市</strong>的號碼，寫清楚地點和狀況。只收一般文字簡訊（SMS），不收多媒體簡訊（MMS）。在危險的環境裡，請先把手機轉成靜音。</p>
+    <ul class="sms-list" id="smsList"></ul>
+    <p class="muted">號碼來源：<a href="https://www.npa.gov.tw/ch/app/artwebsite/view?module=artwebsite&amp;id=808&amp;serno=d08673f4-0775-4a09-b4d8-d47c2c4edca2" target="_blank" rel="noopener">內政部警政署〈110聽語障人士報案專線〉</a>（115 年 7 月 20 日更新）</p>
+    <p>也可以用警政署的「110視訊報案」App 視訊報案，這項功能也整合在警政署的「警政服務」App 裡。視訊報案需要網路，訊號不好的地方請改打 110 或傳簡訊。</p>
+    <p class="muted">App 資料來源：<a href="https://www.npa.gov.tw/ch/app/video/view?module=video&amp;id=2275&amp;serno=5a6aef8a-a8c2-472f-8eed-8426ec0f45cc" target="_blank" rel="noopener">內政部警政署〈「110視訊報案」App宣導影片〉</a>、<a href="https://www.hpb.npa.gov.tw/ch/app/artwebsite/view?module=artwebsite&amp;id=1675&amp;serno=066aa068-8748-40be-985c-1f3b1b1223ad" target="_blank" rel="noopener">國道公路警察局〈警政署警政服務APP〉</a></p>
+    <p>網路上的報案表單只適合不緊急的案件。</p>
     <h3>隱私</h3>
-    <p>你的位置只在手機上計算，不會傳到任何伺服器。只有在你按「分享」時，查詢的位置才會放進分享連結裡。</p>
+    <p>你的位置只在手機上計算，不會傳到這個網站的伺服器。只有在你按「分享」時，查詢的位置才會放進分享連結裡；按「簡訊報案」時，地點會預先填進簡訊，送出前你都可以修改。</p>
+    <p>地圖底圖的圖片是向 OpenFreeMap 或國土測繪中心下載的，這些服務會知道你正在看地圖上的哪個區域，但不會知道你按了什麼、查了什麼結果。</p>
     <p class="emergency-note">遇到緊急狀況，請直接撥打 <a href="tel:110">110</a>。</p>
     <form method="dialog"><button class="btn btn-primary btn-block">知道了</button></form>
   </dialog>

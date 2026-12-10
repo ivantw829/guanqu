@@ -1,13 +1,13 @@
 // 找管區的離線快取
 //
-// - 網頁本體（HTML、CSS、JS、manifest、圖示）：先走網路，拿不到才用快取，所以更新會立刻生效。
+// - 網頁本體（HTML、CSS、JS、manifest、圖示）和縣市、派出所文字頁：先走網路，拿不到才用快取，所以更新會立刻生效。
 // - data/ 底下帶 ?v= 版本號的資料檔：內容不會變，有快取就直接用；同一個檔案的舊版本會順手刪掉。
-// - data/index.json：先走網路（它決定資料版本號）。
+// - data/index.json：先走網路（它決定資料版本號）；拿到新版本時，順手刪掉舊版本的資料檔。
 // - vendor/（第三方函式庫，很少更新）：先用快取，背景再更新。
 // - 其他網站的請求（底圖圖磚等）不經過這裡。
 'use strict';
 
-const SHELL_CACHE = 'guanqu-shell-v1';
+const SHELL_CACHE = 'guanqu-shell-v2';
 const DATA_CACHE = 'guanqu-data-v1';
 const SHELL = [
   './',
@@ -16,7 +16,12 @@ const SHELL = [
   'app.js',
   'manifest.webmanifest',
   'icon.svg',
+  'favicon-32.png',
+  'apple-touch-icon.png',
+  'icon-192.png',
   'vendor/leaflet/leaflet.css',
+  'vendor/leaflet/images/layers.png',
+  'vendor/leaflet/images/layers-2x.png',
   'vendor/leaflet/leaflet.js',
   'vendor/maplibre/maplibre-gl.css',
   'vendor/maplibre/maplibre-gl.js',
@@ -38,8 +43,11 @@ self.addEventListener('activate', (event) => {
 
 async function networkFirst(request, cacheName) {
   const cache = await caches.open(cacheName);
-  // 整個網站只有一頁：不管網址後面帶什麼參數，都存成同一份首頁
-  const key = request.mode === 'navigate' ? new URL('./', self.registration.scope).href : request;
+  // 首頁不管網址後面帶什麼參數，都存成同一份；縣市、派出所等文字頁各存各的
+  const home = new URL('./', self.registration.scope);
+  const url = new URL(request.url);
+  const isHome = url.pathname === home.pathname || url.pathname === `${home.pathname}index.html`;
+  const key = request.mode === 'navigate' && isHome ? home.href : request;
   try {
     const res = await fetch(request);
     if (res.ok) cache.put(key, res.clone());
@@ -81,6 +89,21 @@ async function versionedData(request) {
   return res;
 }
 
+// 拿到新的 index.json 時，刪掉不是這個版本的資料檔（沒再查過的縣市舊檔不會一直留著佔空間）
+async function dataIndex(request) {
+  const res = await networkFirst(request, DATA_CACHE);
+  try {
+    const { version, built } = await res.clone().json();
+    const v = version || built;
+    const cache = await caches.open(DATA_CACHE);
+    for (const old of await cache.keys()) {
+      const u = new URL(old.url);
+      if (u.searchParams.has('v') && u.searchParams.get('v') !== v) await cache.delete(old);
+    }
+  } catch { /* 讀不到就算了，下次再清 */ }
+  return res;
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
@@ -90,7 +113,9 @@ self.addEventListener('fetch', (event) => {
   if (!url.pathname.startsWith(scope.pathname)) return;
   const rel = url.pathname.slice(scope.pathname.length);
 
-  if (rel.startsWith('data/')) {
+  if (rel === 'data/index.json') {
+    event.respondWith(dataIndex(request));
+  } else if (rel.startsWith('data/')) {
     event.respondWith(url.searchParams.has('v') ? versionedData(request) : networkFirst(request, DATA_CACHE));
   } else if (rel.startsWith('vendor/')) {
     event.respondWith(staleWhileRevalidate(request, SHELL_CACHE, event));

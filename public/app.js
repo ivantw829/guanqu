@@ -9,14 +9,41 @@
   const COLOR = { navy: '#3a3a3c', blue: '#2c2c2e' };
 
   const ICON = {
-    // 和 logo 同款的定位針：黃色針身、針頭是方形的「口」
-    brandPin: '<svg viewBox="0 0 24 31" aria-hidden="true"><path d="M12 30S1.2 20.8 1.2 12a10.8 10.8 0 0 1 21.6 0C22.8 20.8 12 30 12 30Z" fill="#3a3a3c" stroke="#fdf6ec" stroke-width="1.6"/><rect x="8" y="8" width="8" height="8" rx="1.6" fill="#fdf6ec"/></svg>',
+    // 和 logo 同款的定位針：深灰針身、針頭是方形的「口」
+    brandPin:'<svg viewBox="0 0 24 31" aria-hidden="true"><path d="M12 30S1.2 20.8 1.2 12a10.8 10.8 0 0 1 21.6 0C22.8 20.8 12 30 12 30Z" fill="#3a3a3c" stroke="#fdf6ec" stroke-width="1.6"/><rect x="8" y="8" width="8" height="8" rx="1.6" fill="#fdf6ec"/></svg>',
     share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11M7.5 7.5 12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 11H5v9.5h14V11h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.3 7-12a7 7 0 1 0-14 0c0 5.7 7 12 7 12Z" fill="currentColor"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg>',
     phone: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.6l1.4 4.2-2 1.4a11.5 11.5 0 0 0 6.3 6.3l1.4-2 4.2 1.4v2.6a2 2 0 0 1-2.2 2A16.6 16.6 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z" fill="currentColor"/></svg>',
     nav: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5 3.5 10.7l7 2.8 2.8 7Z" fill="currentColor"/></svg>',
     shield: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4 5.6v5.6c0 5 3.4 9 8 10.3 4.6-1.3 8-5.3 8-10.3V5.6Z" fill="currentColor"/><path d="m12 7.4 1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4Z" fill="#fff"/></svg>',
+    sms: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H9.5L5 21v-3.5H4A1.5 1.5 0 0 1 2.5 16V6A1.5 1.5 0 0 1 4 4.5Z" fill="currentColor"/><path d="M7 9.5h10M7 13h6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>',
   };
+
+  // 各縣市警察局的手機簡訊報案專線（只收文字簡訊 SMS，不收 MMS）
+  // 來源：內政部警政署〈110聽語障人士報案專線〉，頁面更新日期 115-07-20
+  // https://www.npa.gov.tw/ch/app/artwebsite/view?module=artwebsite&id=808&serno=d08673f4-0775-4a09-b4d8-d47c2c4edca2
+  const SMS = {
+    臺北市: '0911510914', 新北市: '0911510105', 桃園市: '0917110880', 臺中市: '0911510915',
+    臺南市: '0911510916', 高雄市: '0911510917', 基隆市: '0911510918', 新竹市: '0911510919',
+    嘉義市: '0911510920', 新竹縣: '0911510921', 苗栗縣: '0911510922', 彰化縣: '0911510933',
+    南投縣: '0911510923', 雲林縣: '0911510924', 嘉義縣: '0911510925', 屏東縣: '0911510926',
+    宜蘭縣: '0911510927', 花蓮縣: '0911510928', 臺東縣: '0911510929', 澎湖縣: '0911510930',
+    金門縣: '0911510931', 連江縣: '0911510932',
+  };
+  // 分局、派出所文字頁的網址代號：「警察局/上級單位/名稱」的 32 位元 FNV-1a（和 scripts/build-pages.mjs 一致）
+  function stationSlug(st) {
+    if (st.kind !== 'post' && st.kind !== 'precinct') return null;
+    const key = `${STATIONS[st.bureau]?.name ?? ''}/${st.parent != null ? STATIONS[st.parent].name : ''}/${st.name}`;
+    let h = 0x811c9dc5;
+    for (let i = 0; i < key.length; i++) {
+      h ^= key.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h.toString(16).padStart(8, '0');
+  }
+  const fmtMobile = (d) => `${d.slice(0, 4)}-${d.slice(4, 7)}-${d.slice(7)}`;
+  // sms: 連結。「?&body=」的寫法 iPhone 和 Android 都能帶入內文
+  const smsHref = (num, body) => `sms:${num}${body ? `?&body=${encodeURIComponent(body)}` : ''}`;
 
   // 兩點距離（公尺），haversine
   function distance(lat1, lng1, lat2, lng2) {
@@ -27,18 +54,23 @@
   }
   const fmtDist = (m) => (m < 1000 ? `${Math.round(m / 10) * 10} 公尺` : `${(m / 1000).toFixed(m < 10000 ? 1 : 0)} 公里`);
 
-  // 「02 25519321」→ 顯示「(02) 2551-9321」，撥號用「0225519321」
+  // 原始資料的電話格式不一，整理成顯示用和撥號用兩種：
+  //   「02 25519321」「02  25519321」「06-2676364」→ 顯示「(02) 2551-9321」，撥號「0225519321」
+  //   「04 26910205-6」（尾碼 5、6 兩支）→ 撥第一支
+  //   「988095763」（手機少了開頭的 0）→ 「0988-095-763」
   function phone(raw) {
-    const digits = String(raw || '').replace(/[^\d#]/g, '');
-    const parts = String(raw || '').trim().split(/\s+/);
-    if (!digits) return null;
-    let shown = raw;
-    if (parts.length === 2 && /^0\d+$/.test(parts[0])) {
-      const n = parts[1].replace(/\D/g, '');
+    const t = String(raw || '').trim().replace(/^(0\d{1,3}[\s-]+\d{7,8})-\d{1,2}$/, '$1');
+    if (!t) return null;
+    const m = /^(0\d{1,3})[\s-]+(\d{5,8})$/.exec(t);
+    if (m && !/^09/.test(m[1])) {
+      const [, area, n] = m;
       const local = n.length === 8 ? `${n.slice(0, 4)}-${n.slice(4)}` : n.length === 7 ? `${n.slice(0, 3)}-${n.slice(3)}` : n;
-      shown = `(${parts[0]}) ${local}`;
+      return { shown: `(${area}) ${local}`, href: `tel:${area}${n}` };
     }
-    return { shown, href: `tel:${digits.split('#')[0]}` };
+    let d = t.replace(/\D/g, '');
+    if (/^9\d{8}$/.test(d)) d = `0${d}`;
+    if (/^09\d{8}$/.test(d)) return { shown: fmtMobile(d), href: `tel:${d}` };
+    return d ? { shown: t, href: `tel:${d}` } : null;
   }
 
   function inRing(x, y, ring) {
@@ -65,9 +97,9 @@
   // ---------- 資料 ----------
 
   const cache = new Map();
-  function getJSON(url) {
+  function getJSON(url, init) {
     if (!cache.has(url)) {
-      cache.set(url, fetch(url).then((r) => {
+      cache.set(url, fetch(url, init).then((r) => {
         if (!r.ok) throw new Error(`${url} ${r.status}`);
         return r.json();
       }).catch((e) => { cache.delete(url); throw e; }));
@@ -75,14 +107,41 @@
     return cache.get(url);
   }
 
-  // 資料檔網址帶上整理日期當版本號：資料更新後不會拿到舊快取，各檔的派出所編號也一定對得上
+  // 資料檔網址帶上版本號（資料內容的雜湊）：資料更新後不會拿到舊快取，各檔的派出所編號也一定對得上
   let INDEX = null, STATIONS = null;
-  const dataUrl = (file) => `data/${file}?v=${encodeURIComponent(INDEX.built)}`;
-  const ready = getJSON('data/index.json').then(async (i) => {
-    INDEX = i;
-    const s = await getJSON(dataUrl('stations.json'));
-    STATIONS = s.map((st, id) => ({ ...st, id }));
-    $('#dataDate').textContent = `資料整理日期：${i.built}`;
+  const dataUrl = (file) => `data/${file}?v=${encodeURIComponent(INDEX.version || INDEX.built)}`;
+  // 第一次載入失敗（例如剛好沒網路）時，下次查詢會重新下載，不用重新整理頁面
+  let readyPromise = null;
+  function ready() {
+    if (!readyPromise) {
+      // index.json 決定資料版本號，一定要向伺服器確認最新版（no-cache 會用 ETag 驗證，沒變就不重新下載）
+      readyPromise = getJSON('data/index.json', { cache: 'no-cache' }).then(async (i) => {
+        INDEX = i;
+        const s = await getJSON(dataUrl('stations.json'));
+        STATIONS = s.map((st, id) => ({ ...st, id }));
+        $('#dataDate').textContent = `資料整理日期：${i.built}`;
+      }).catch((e) => { readyPromise = null; throw e; });
+    }
+    return readyPromise;
+  }
+
+  // 頁面開著很久（例如加到主畫面後一直放在背景）又回到前景時，檢查資料有沒有更新。
+  // 資料一換版，各檔的派出所編號就可能不同，要整組重新載入，不能新舊混用
+  let checkedAt = Date.now();
+  document.addEventListener('visibilitychange', async () => {
+    if (document.visibilityState !== 'visible' || !INDEX || Date.now() - checkedAt < 3600e3) return;
+    checkedAt = Date.now();
+    try {
+      const r = await fetch('data/index.json', { cache: 'no-cache' });
+      const i = r.ok ? await r.json() : null;
+      if (!i || (i.version || i.built) === (INDEX.version || INDEX.built)) return;
+      cache.clear();
+      readyPromise = null;
+      shownCounty = null;
+      layers.zones.clearLayers();
+      layers.stations.clearLayers();
+      await ready();
+    } catch { /* 沒網路就先用原本的資料 */ }
   });
 
   async function villagesOf(code) {
@@ -96,23 +155,66 @@
 
   const bboxArea = ([x0, y0, x1, y1]) => (x1 - x0) * (y1 - y0);
 
-  // 找出點所在的村里
-  async function lookup(lat, lng) {
-    await ready;
+  // 點到村里邊界的距離（公尺，局部平面近似；只用在幾公里內的近距離）
+  function distToGeom(lng, lat, g) {
+    const k = Math.cos(lat * Math.PI / 180);
+    let best = Infinity;
+    for (const poly of g.type === 'Polygon' ? [g.coordinates] : g.coordinates) for (const ring of poly) {
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const [ax, ay] = ring[j], [bx, by] = ring[i];
+        const px = (lng - ax) * k, py = lat - ay, dx = (bx - ax) * k, dy = by - ay;
+        const len = dx * dx + dy * dy;
+        const t = len ? Math.max(0, Math.min(1, (px * dx + py * dy) / len)) : 0;
+        best = Math.min(best, Math.hypot(px - t * dx, py - t * dy));
+      }
+    }
+    return best * 111320;
+  }
+
+  // 找出點所在的村里。點在村里界外（海邊、港口、河口，或定位飄到海上）時，
+  // 改找 near 公尺內最近的村里，並回傳離村里界多遠
+  async function lookup(lat, lng, near = 0) {
+    await ready();
+    const pad = near / 100000;
+    const hit = (bbox, p) => lng >= bbox[0] - p && lng <= bbox[2] + p && lat >= bbox[1] - p && lat <= bbox[3] + p;
     // 範圍小的縣市先查：臺北市整個在新北市的範圍框裡，先查臺北市就不用多下載新北市的資料
     const candidates = INDEX.counties
-      .filter(({ bbox: [x0, y0, x1, y1] }) => lng >= x0 && lng <= x1 && lat >= y0 && lat <= y1)
+      .filter((c) => hit(c.bbox, pad))
       .sort((a, b) => bboxArea(a.bbox) - bboxArea(b.bbox));
+    const exact = candidates.filter((c) => hit(c.bbox, 0));
+    for (const c of exact) {
+      const fc = await villagesOf(c.code);
+      const f = fc.features.find((v) => hit(v._bbox, 0) && inGeom(lng, lat, v.geometry));
+      if (f) return { village: f, off: 0 };
+    }
+    if (!near) return null;
+    let best = null;
     for (const c of candidates) {
       const fc = await villagesOf(c.code);
-      const f = fc.features.find((v) => {
-        const [x0, y0, x1, y1] = v._bbox;
-        return lng >= x0 && lng <= x1 && lat >= y0 && lat <= y1 && inGeom(lng, lat, v.geometry);
-      });
-      if (f) return f;
+      for (const v of fc.features) {
+        if (!hit(v._bbox, pad)) continue;
+        const d = distToGeom(lng, lat, v.geometry);
+        if (d <= near && (!best || d < best.off)) best = { village: v, off: d };
+      }
     }
-    return null;
+    return best;
   }
+
+  // 村里裡有兩個以上的所時（p），依離查詢位置最近的所決定，和轄區面的切法一致
+  function stationFor(village, lat, lng) {
+    const { s, p } = village.properties;
+    if (!Array.isArray(p)) return STATIONS[s];
+    let best = null;
+    for (const id of p) {
+      const st = STATIONS[id];
+      const d = distance(lat, lng, st.lat, st.lng);
+      if (!best || d < best.d) best = { st, d };
+    }
+    return best.st;
+  }
+
+  // 和這個所座標完全相同的其他所（多半是合署辦公，位置上分不出轄區）
+  const sameSite = (station) => STATIONS.filter((x) => x.kind === 'post' && x.id !== station.id && x.lat === station.lat && x.lng === station.lng);
 
   function nearestPost(lat, lng) {
     let best = null;
@@ -151,13 +253,40 @@
       // 中日韓文字用系統字型畫，不用下載字型檔
       localIdeographFontFamily: '"PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif',
     });
-    // 原本的樣式是「英文＋當地文字」雙語標籤，改成只顯示中文
+    // 有些圖資沒有樣式拿來比大小的數值欄位（例如國家標籤的 rank），MapLibre 每次遇到都會在主控台警告。
+    // 先確認欄位存在再比較（all 會短路），結果和原本一樣（缺欄位時原本也是不符合）
+    const guardNumeric = (e) => {
+      if (!Array.isArray(e)) return e;
+      if (['<', '<=', '>', '>='].includes(e[0]) && Array.isArray(e[1]) && e[1][0] === 'get' && e[1].length === 2 && typeof e[1][1] === 'string') {
+        return ['all', ['has', e[1][1]], e];
+      }
+      return e.map(guardNumeric);
+    };
     layer.on('add', () => {
       const gl = layer.getMaplibreMap();
+      // 樣式的圖示集缺少部分地標圖示（例如收費站、腳踏車停車場），缺圖時本來就不會畫出來；
+      // 補一張透明圖，免得 MapLibre 每次都在主控台警告
+      gl.on('styleimagemissing', (e) => {
+        if (!gl.hasImage(e.id)) gl.addImage(e.id, { width: 1, height: 1, data: new Uint8Array(4) });
+      });
       gl.on('style.load', () => {
         for (const l of gl.getStyle().layers) {
-          if (l.type === 'symbol' && gl.getLayoutProperty(l.id, 'text-field') != null) {
+          // 原本的樣式是「英文＋當地文字」雙語標籤，改成只顯示中文。
+          // 只改顯示名稱的圖層；道路編號盾牌（顯示 ref，例如「1」「3」）維持原樣
+          const tf = l.type === 'symbol' ? gl.getLayoutProperty(l.id, 'text-field') : null;
+          if (tf != null && JSON.stringify(tf).includes('name')) {
             gl.setLayoutProperty(l.id, 'text-field', ['coalesce', ['get', 'name:zh-Hant'], ['get', 'name']]);
+          }
+          if (l.filter) {
+            const f = guardNumeric(l.filter);
+            if (JSON.stringify(f) !== JSON.stringify(l.filter)) gl.setFilter(l.id, f);
+          }
+          // 3D 建築的高度欄位可能缺值，缺的當 0
+          if (l.type === 'fill-extrusion') {
+            for (const k of ['fill-extrusion-height', 'fill-extrusion-base']) {
+              const v = gl.getPaintProperty(l.id, k);
+              if (Array.isArray(v) && v[0] === 'get') gl.setPaintProperty(l.id, k, ['coalesce', v, 0]);
+            }
           }
         }
       });
@@ -279,6 +408,7 @@
 
   // ---------- 資訊卡 ----------
 
+  const DEFAULT_TITLE = document.title;
   let lastResult = null; // 最近一次的查詢結果，分享時用
 
   const body = $('#sheetBody');
@@ -303,6 +433,7 @@
   // 往上／往下滑把手：展開或收合
   let dragY = null;
   $('#sheetHandle').addEventListener('pointerdown', (e) => { dragY = e.clientY; });
+  window.addEventListener('pointercancel', () => { dragY = null; });
   window.addEventListener('pointerup', (e) => {
     if (dragY == null) return;
     const dy = e.clientY - dragY;
@@ -313,13 +444,25 @@
     else setSheet(c.contains('sheet-expanded') ? 'normal' : 'collapsed');
   });
 
-  const EMERGENCY = `
-    <div class="emergency">
-      <div class="txt"><b>緊急狀況請直接報案</b>不用先確認轄區，110 會轉給負責的單位。</div>
-      <a class="btn btn-danger" href="tel:110">${ICON.phone}110</a>
-    </div>`;
+  // 緊急報案：110 電話，以及事發縣市的簡訊報案專線（知道縣市時直接帶入地點）
+  function emergency(place) {
+    const num = place && SMS[place.county];
+    const sms = num
+      ? `<div class="sms-report">
+          <div class="txt"><b>不方便說話？傳簡訊報案</b>${esc(place.county)}警察局簡訊報案專線 ${fmtMobile(num)}，只收文字簡訊。</div>
+          <a class="btn btn-sms" href="${smsHref(num, place.body)}">${ICON.sms}簡訊報案</a>
+        </div>`
+      : `<p class="sms-hint">不方便說話時，也可以傳簡訊給事發縣市的警察局。<a href="#" data-action="sms-list">各縣市簡訊報案號碼</a></p>`;
+    return `
+      <div class="emergency">
+        <div class="txt"><b>緊急狀況請直接報案</b>不用先確認轄區，110 會轉給負責的單位。</div>
+        <a class="btn btn-danger" href="tel:110">${ICON.phone}110</a>
+      </div>
+      ${sms}`;
+  }
 
   function showIntro() {
+    document.title = DEFAULT_TITLE;
     body.innerHTML = `
       <div class="intro peek">
         <h2>這裡歸哪個派出所管？</h2>
@@ -328,34 +471,50 @@
         <p>按下定位，查出你現在的位置歸哪個派出所、哪個分局管。也可以直接點地圖上任何地方查詢。</p>
       </div>
       <button type="button" class="btn btn-primary btn-block" data-action="locate">${ICON.pin}定位我的位置</button>
-      ${EMERGENCY}`;
+      <p class="note">也可以<a href="c/">依縣市查詢派出所</a>，看各村里歸哪個派出所管。</p>
+      ${emergency(null)}`;
   }
 
   function showLoading(text) {
-    body.innerHTML = `<div class="state peek"><div class="spinner"></div>${esc(text)}</div>`;
+    body.innerHTML = `<div class="state peek" role="status"><div class="spinner"></div>${esc(text)}</div>`;
   }
 
-  function showError(title, detail) {
+  // detail 是程式裡寫好的文字（可含 HTML），外部資料要先 esc()
+  function showError(title, detail, place = null) {
+    document.title = DEFAULT_TITLE;
     body.innerHTML = `
-      <div class="error-box peek"><b>${esc(title)}</b>${detail}</div>
+      <div class="error-box peek" role="alert"><b>${esc(title)}</b>${detail}</div>
       <button type="button" class="btn btn-primary btn-block" data-action="locate">${ICON.pin}重新定位</button>
       <p class="note">也可以直接點地圖上的任何地方查詢那裡的轄區。</p>
-      ${EMERGENCY}`;
+      ${emergency(place)}`;
   }
 
-  function showResult(village, station, point, { fromGps, accuracy, fromHash }) {
+  function showResult(village, station, point, { fromGps, accuracy, fromHash, off }) {
     const v = village.properties;
     const parent = station.parent != null ? STATIONS[station.parent] : null;
     const bureau = station.bureau != null ? STATIONS[station.bureau] : null;
     const tel = phone(station.tel);
     const d = distance(point[0], point[1], station.lat, station.lng);
     const near = nearestPost(point[0], point[1]);
-    const navUrl = `https://www.google.com/maps/dir/?api=1&destination=${station.lat},${station.lng}&travelmode=walking`;
+    // 近的話用步行路線，遠的話讓 Google 地圖自己選交通方式
+    const navUrl = `https://www.google.com/maps/dir/?api=1&destination=${station.lat},${station.lng}${d < 1500 ? '&travelmode=walking' : ''}`;
     const orgLine = [parent && parent.id !== bureau?.id ? parent.name : null, bureau?.name].filter(Boolean).join('・');
     const where = `${v.cn} ${v.t}${v.v ? ` ${v.v}` : ''}`;
     const src = fromGps ? (accuracy ? `定位誤差約 ${fmtDist(accuracy)}` : '目前位置') : fromHash ? '分享連結的位置' : '地圖上選的位置';
+    const coords = `${point[0].toFixed(5)}, ${point[1].toFixed(5)}`;
+    const smsBody = `報案地點：${v.cn}${v.t}${v.v}附近（緯度、經度 ${coords}）\n狀況：`;
+    const twins = sameSite(station);
+    const slug = stationSlug(station);
     lastResult = { point, where, station };
     document.title = `${station.name}｜找管區`;
+
+    const warns = [];
+    if (fromGps && accuracy > 500) {
+      warns.push(`定位誤差約 ${fmtDist(accuracy)}，結果可能不準。可以到戶外或開啟精確位置後再試一次，或直接點地圖上你所在的位置。`);
+    }
+    if (off > 0) {
+      warns.push(`${fromGps ? '你的位置' : '這個位置'}在村里界外約 ${fmtDist(off)}（可能在海邊、河口或港區），改用最近的村里查詢。`);
+    }
 
     let nearHtml = '';
     if (near && near.s.id !== station.id) {
@@ -366,6 +525,7 @@
           ${np ? `<a class="call" href="${np.href}" aria-label="撥打${esc(near.s.name)}">${ICON.phone}</a>` : ''}
         </div>`;
     }
+    const pt = parent && parent.kind === 'precinct' ? phone(parent.tel) : null;
 
     body.innerHTML = `
       <div class="peek">
@@ -374,6 +534,7 @@
         <h2 class="station-name">${esc(station.name)}</h2>
       </div>
       <p class="station-sub">${esc(orgLine)}</p>
+      ${warns.map((w) => `<p class="warn">${esc(w)}</p>`).join('')}
       <div class="actions">
         ${tel ? `<a class="btn btn-primary" href="${tel.href}">${ICON.phone}撥打電話</a>` : ''}
         <a class="btn btn-secondary" href="${navUrl}" target="_blank" rel="noopener">${ICON.nav}導航前往</a>
@@ -382,14 +543,22 @@
         ${tel ? `<li><span class="k">電話</span><span class="v"><a href="${tel.href}">${esc(tel.shown)}</a></span></li>` : ''}
         <li><span class="k">地址</span><span class="v">${esc(station.addr)}</span></li>
         <li><span class="k">距離</span><span class="v">直線約 ${fmtDist(d)}</span></li>
-        ${parent && parent.kind === 'precinct' ? `<li><span class="k">分局</span><span class="v">${esc(parent.name)}${phone(parent.tel) ? `・<a href="${phone(parent.tel).href}">${esc(phone(parent.tel).shown)}</a>` : ''}</span></li>` : ''}
+        ${parent && parent.kind === 'precinct' ? `<li><span class="k">分局</span><span class="v">${esc(parent.name)}${pt ? `・<a href="${pt.href}">${esc(pt.shown)}</a>` : ''}</span></li>` : ''}
+        ${twins.length ? `<li><span class="k">同址</span><span class="v">${esc(twins.map((x) => x.name).join('、'))}和${esc(station.name)}登記在同一個地址，這裡無法分辨各自的轄區。</span></li>` : ''}
       </ul>
       <div class="share-row">
         <button type="button" class="btn btn-ghost" data-action="share">${ICON.share}分享這個查詢結果</button>
       </div>
+      ${slug ? `<p class="note"><a href="s/${slug}/">${esc(station.name)}負責的所有村里與聯絡資料</a></p>` : ''}
       ${nearHtml}
-      ${EMERGENCY}
+      ${emergency({ county: v.cn, body: smsBody })}
       <p class="note">藍色區域是推估的轄區範圍，虛線是${fromGps ? '你' : '這個位置'}所在的村里。轄區依村里界與派出所位置推估，可能和實際不同，正式轄區以各縣市警察局公告為準。<a href="#" data-action="about">怎麼算的？</a></p>`;
+  }
+
+  function openAbout(section) {
+    const dlg = $('#about');
+    if (!dlg.open) dlg.showModal();
+    if (section) dlg.querySelector(section)?.scrollIntoView({ block: 'start' });
   }
 
   body.addEventListener('click', (e) => {
@@ -397,15 +566,23 @@
     if (!a) return;
     e.preventDefault();
     if (a.dataset.action === 'locate') locate();
-    if (a.dataset.action === 'about') $('#about').showModal();
+    if (a.dataset.action === 'about') openAbout();
+    if (a.dataset.action === 'sms-list') openAbout('#smsTitle');
     if (a.dataset.action === 'share') share();
   });
-  $('#infoBtn').addEventListener('click', () => $('#about').showModal());
-  // 點對話框外面的暗色區域也能關閉
+  $('#infoBtn').addEventListener('click', () => openAbout());
+  // 點對話框外面的暗色區域也能關閉（點在對話框本身的空白處、或用鍵盤操作時不關）
   $('#about').addEventListener('click', (e) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) e.currentTarget.close();
+    const dlg = e.currentTarget;
+    if (e.target !== dlg || (e.clientX === 0 && e.clientY === 0)) return;
+    const r = dlg.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dlg.close();
   });
+
+  // 關於對話框裡的各縣市簡訊報案號碼
+  $('#smsList').innerHTML = Object.entries(SMS)
+    .map(([county, num]) => `<li><span>${esc(county)}</span><a href="${smsHref(num)}">${fmtMobile(num)}</a></li>`)
+    .join('');
 
   // ---------- 分享 ----------
 
@@ -447,6 +624,9 @@
 
   // ---------- 查詢 ----------
 
+  // 查詢點不在任何村里內時，往外找最近村里的距離上限（公尺）
+  const NEAR_CLICK = 500, NEAR_GPS_MAX = 2000;
+
   let queryId = 0;
   async function query(lat, lng, { fromGps = false, accuracy = null, fromHash = false } = {}) {
     const id = ++queryId;
@@ -455,20 +635,23 @@
     showLoading('查詢轄區中…');
     setSheet('normal');
     try {
-      const village = await lookup(lat, lng);
+      const near = fromGps ? Math.min(Math.max(NEAR_CLICK, accuracy || 0), NEAR_GPS_MAX) : NEAR_CLICK;
+      const found = await lookup(lat, lng, near);
       if (id !== queryId) return;
-      if (!village) {
+      if (!found) {
         layers.selected.clearLayers();
         layers.me.clearLayers();
+        lastResult = null;
         showError('這個位置不在臺灣的村里範圍內', fromGps
           ? '目前只支援臺灣、澎湖、金門、馬祖。如果你人在臺灣，可能是定位不準，請到戶外或開啟精確位置後再試一次。'
           : '目前只支援臺灣、澎湖、金門、馬祖。請點陸地上的位置。');
         return;
       }
-      const station = STATIONS[village.properties.s];
+      const { village, off } = found;
+      const station = stationFor(village, lat, lng);
       await drawCounty(village.properties.c);
       if (id !== queryId) return;
-      showResult(village, station, [lat, lng], { fromGps, accuracy, fromHash });
+      showResult(village, station, [lat, lng], { fromGps, accuracy, fromHash, off });
       await drawSelection(village, station, [lat, lng], accuracy, fromGps);
     } catch (err) {
       console.error(err);
@@ -477,6 +660,7 @@
   }
 
   const locateBtn = $('#locateBtn');
+  let locating = false;
   function locate() {
     if (!('geolocation' in navigator)) {
       showError('這個瀏覽器不支援定位', '請改用點選地圖的方式查詢。');
@@ -486,20 +670,28 @@
       showError('需要 HTTPS 才能定位', '瀏覽器只允許在 https 網址或 localhost 上取得位置。請點地圖查詢。');
       return;
     }
+    if (locating) return; // 已經在定位了，不重複要求
+    locating = true;
+    const startedAt = queryId; // 定位期間使用者如果點了地圖，定位結果就不要蓋掉那次查詢
+    const done = () => {
+      locating = false;
+      locateBtn.classList.remove('busy');
+      locateBtn.removeAttribute('aria-busy');
+    };
     locateBtn.classList.add('busy');
     locateBtn.setAttribute('aria-busy', 'true');
     showLoading('正在取得你的位置…');
     setSheet('normal');
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        locateBtn.classList.remove('busy');
-        locateBtn.removeAttribute('aria-busy');
+        done();
+        if (queryId !== startedAt) return;
         const { latitude, longitude, accuracy } = pos.coords;
         query(latitude, longitude, { fromGps: true, accuracy });
       },
       (err) => {
-        locateBtn.classList.remove('busy');
-        locateBtn.removeAttribute('aria-busy');
+        done();
+        if (queryId !== startedAt) return;
         const msg = {
           1: ['沒有定位權限', '請到瀏覽器或手機設定裡允許這個網頁使用位置，再按一次定位。iPhone：設定 → 隱私權與安全性 → 定位服務 → Safari 網站。'],
           2: ['目前無法取得位置', '請確認手機的定位服務有開啟，或到收訊較好的地方再試一次。'],
@@ -515,7 +707,7 @@
   map.on('click', (e) => query(e.latlng.lat, e.latlng.lng));
 
   showIntro();
-  ready.catch(() => showError('資料載入失敗', '請檢查網路連線後重新整理頁面。'));
+  ready().catch(() => showError('資料載入失敗', '請檢查網路連線後再試一次，或重新整理頁面。'));
 
   // 打開分享連結：查連結裡的位置；否則已經允許過定位的話，開啟頁面就直接定位
   const shared = parseHash(location.hash);
