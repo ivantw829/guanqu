@@ -1,5 +1,7 @@
 # 我在哪個派出所的轄區？
 
+**網址：https://ivantw829.github.io/police-jurisdiction/**
+
 手機優先的網頁：定位使用者現在的位置，查出這裡歸哪個派出所（分駐所）、哪個分局管，並在地圖上畫出轄區範圍。也可以直接點地圖上任何地方查詢。
 
 - 純靜態網站，沒有後端，位置只在瀏覽器裡計算，不會上傳。
@@ -33,7 +35,7 @@ npm run build-data     # 產生 public/data/（約 10 MB，依縣市切檔，前
 npm run serve          # http://localhost:8730/
 ```
 
-- `public/` 就是整個網站，可以直接部署到 GitHub Pages 等靜態主機。**定位功能需要 HTTPS**（localhost 除外）。
+- `public/` 就是整個網站。推到 `main` 後，GitHub Actions（`.github/workflows/pages.yml`）會自動部署到 GitHub Pages。**定位功能需要 HTTPS**（localhost 除外）。
 - Leaflet 放在 `public/vendor/leaflet/`（`npm run vendor` 從 node_modules 複製），不依賴外部 CDN。
 
 ### 檔案
