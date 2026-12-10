@@ -1,6 +1,10 @@
-// 重新產生 README 用的截圖（docs/screenshots/）。需要 macOS 的 Google Chrome，並先執行 npm run serve。
+// 重新產生截圖：README 用的 docs/screenshots/，以及分享預覽圖（og-image.jpg）裡的手機畫面
+// scripts/brand/app-screenshot.png。需要 macOS 的 Google Chrome，並先執行 npm run serve。
 //
-//   npm run screenshots
+//   npm run screenshots              全部
+//   npm run screenshots -- og        只產生名稱含「og」的（可用名稱的一部分篩選）
+//
+// 分享預覽圖的手機畫面更新後，再執行 npm run brand 重新產生 public/og-image.jpg。
 //
 // 用 Chrome DevTools Protocol 模擬手機與桌機的畫面尺寸，打開分享連結（#緯度,經度）後截圖。
 
@@ -11,15 +15,16 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const OUT = path.join(ROOT, 'docs', 'screenshots');
 const SITE = process.env.SITE || 'http://localhost:8730/';
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const PORT = 9333;
 
 const SHOTS = [
-  { file: 'mobile-taipei.png', hash: '#25.04200,121.51270', width: 390, height: 844, scale: 2, mobile: true },
-  { file: 'desktop-kaohsiung.png', hash: '#22.62650,120.30140', width: 1280, height: 800, scale: 1, mobile: false },
-];
+  { name: 'readme-mobile', file: 'docs/screenshots/mobile-taipei.png', hash: '#25.04200,121.51270', width: 390, height: 844, scale: 2, mobile: true },
+  { name: 'readme-desktop', file: 'docs/screenshots/desktop-kaohsiung.png', hash: '#22.62650,120.30140', width: 1280, height: 800, scale: 1, mobile: false },
+  // og.html 裡手機框的螢幕是 308 × 692 CSS 像素，截 324 × 702 的 2 倍圖，寬度剛好填滿
+  { name: 'og-phone', file: 'scripts/brand/app-screenshot.png', hash: '#25.04020,121.55180', width: 324, height: 702, scale: 2, mobile: true },
+].filter((s) => !process.argv[2] || s.name.includes(process.argv[2]));
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -63,7 +68,6 @@ try {
   });
 
   await send('Page.enable');
-  fs.mkdirSync(OUT, { recursive: true });
   for (const s of SHOTS) {
     await send('Emulation.setDeviceMetricsOverride', { width: s.width, height: s.height, deviceScaleFactor: s.scale, mobile: s.mobile });
     await send('Emulation.setTouchEmulationEnabled', { enabled: s.mobile });
@@ -77,8 +81,9 @@ try {
     }
     await sleep(4000);
     const { data } = await send('Page.captureScreenshot', { format: 'png' });
-    fs.writeFileSync(path.join(OUT, s.file), Buffer.from(data, 'base64'));
-    console.log(`docs/screenshots/${s.file}`);
+    fs.mkdirSync(path.dirname(path.join(ROOT, s.file)), { recursive: true });
+    fs.writeFileSync(path.join(ROOT, s.file), Buffer.from(data, 'base64'));
+    console.log(s.file);
   }
   ws.close();
 } finally {

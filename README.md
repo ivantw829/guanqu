@@ -38,7 +38,7 @@
 
 ## Logo
 
-「區」字的外框「匚」裡放一根定位針，針頭的洞是方形的「口」，呼應「區」裡面的「品」，意思是「你在這個管區裡」。品牌色是深灰 `#3a3a3c` 和米白 `#fdf6ec`。原始檔在 `scripts/brand/`，改完執行 `npm run brand` 重新產生各尺寸圖示與分享預覽圖。
+「區」字的外框「匚」裡放一根定位針，針頭的洞是方形的「口」，呼應「區」裡面的「品」，意思是「你在這個管區裡」。品牌色是深灰 `#3a3a3c` 和米白 `#fdf6ec`。原始檔在 `scripts/brand/`，改完執行 `npm run brand` 重新產生各尺寸圖示與分享預覽圖。分享預覽圖裡的手機畫面是 `scripts/brand/app-screenshot.png`，用 `npm run screenshots -- og` 重拍，再執行 `npm run brand`。
 
 ## 資料來源
 
@@ -61,7 +61,7 @@ npm run build-pages    # 從 public/data/ 產生縣市、鄉鎮市區、分局�
 npm run serve          # http://localhost:8730/
 npm run check          # 檢查 JS 語法，並檢查 public/data/ 的資料完整、彼此對得上
 npm run brand          # 重新產生圖示與分享預覽圖（需要 macOS 的 Google Chrome）
-npm run screenshots    # 重新產生 README 的截圖（需要 Google Chrome，並先 npm run serve）
+npm run screenshots    # 重新產生 README 截圖與分享預覽圖的手機畫面（需要 Google Chrome，並先 npm run serve）
 ```
 
 - `public/` 就是整個網站。推到 `main` 後，GitHub Actions（`.github/workflows/pages.yml`）會先跑 `npm run check`，通過才部署到 GitHub Pages；PR 也會跑檢查。**定位功能需要 HTTPS**（localhost 除外）。
@@ -90,7 +90,7 @@ scripts/
   build-data.mjs                    座標轉換、村里歸屬推估、簡化與切檔（用 mapshaper、proj4）
   check-data.mjs                    檢查 public/data/（npm run check 和 CI 會跑）
   build-pages.mjs                   產生文字頁與 sitemap.xml（SEO）
-  screenshots.mjs                   產生 docs/screenshots/ 的截圖
+  screenshots.mjs                   產生 docs/screenshots/ 的截圖與 brand/app-screenshot.png
 ```
 
 ## 授權
