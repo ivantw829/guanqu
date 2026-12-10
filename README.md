@@ -6,7 +6,7 @@
 
 - 純靜態網站，沒有後端，位置只在瀏覽器裡計算，不會上傳。
 - 支援臺灣本島、澎湖、金門、馬祖。
-- 地圖底圖用內政部國土測繪中心的通用版電子地圖（可切換成 OpenStreetMap）。
+- 預設底圖是 [OpenFreeMap](https://openfreemap.org/) 的 Positron 向量地圖（標籤改成只顯示中文），可切換成 Liberty、國土測繪中心電子地圖或衛星影像；裝置不支援 WebGL 時自動改用國土測繪中心電子地圖。
 
 ## 轄區怎麼算的
 
@@ -24,7 +24,7 @@
 | --- | --- |
 | 派出所位置、電話、上級分局 | 內政部警政署〈各縣(市)警察(分)局暨所屬分駐(派出)所地址資料〉，[data.gov.tw #5958](https://data.gov.tw/dataset/5958)（TWD97 TM2 座標） |
 | 村里界 | 內政部國土測繪中心〈村里界圖(TWD97經緯度)〉，[data.gov.tw #7438](https://data.gov.tw/dataset/7438) |
-| 底圖 | 國土測繪中心通用版電子地圖 WMTS |
+| 底圖 | OpenFreeMap（OpenMapTiles／OpenStreetMap 資料）、國土測繪中心通用版電子地圖與正射影像 WMTS |
 
 ## 開發
 
@@ -36,7 +36,7 @@ npm run serve          # http://localhost:8730/
 ```
 
 - `public/` 就是整個網站。推到 `main` 後，GitHub Actions（`.github/workflows/pages.yml`）會自動部署到 GitHub Pages。**定位功能需要 HTTPS**（localhost 除外）。
-- Leaflet 放在 `public/vendor/leaflet/`（`npm run vendor` 從 node_modules 複製），不依賴外部 CDN。
+- Leaflet、MapLibre GL 與 maplibre-gl-leaflet 放在 `public/vendor/`（`npm run vendor` 從 node_modules 複製），不依賴外部 CDN。
 
 ### 檔案
 

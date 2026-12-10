@@ -5,7 +5,7 @@
   "scripts": {
     "fetch-data": "scripts/fetch-data.sh",
     "build-data": "node scripts/build-data.mjs",
-    "vendor": "mkdir -p public/vendor/leaflet && cp -R node_modules/leaflet/dist/leaflet.js node_modules/leaflet/dist/leaflet.css node_modules/leaflet/dist/images public/vendor/leaflet/",
+    "vendor": "mkdir -p public/vendor/leaflet public/vendor/maplibre && cp -R node_modules/leaflet/dist/leaflet.js node_modules/leaflet/dist/leaflet.css node_modules/leaflet/dist/images public/vendor/leaflet/ && cp node_modules/maplibre-gl/dist/maplibre-gl.js node_modules/maplibre-gl/dist/maplibre-gl.css node_modules/@maplibre/maplibre-gl-leaflet/leaflet-maplibre-gl.js public/vendor/maplibre/",
     "serve": "python3 -m http.server 8730 --directory public"
   },
   "author": "",
@@ -16,7 +16,9 @@
     "proj4": "^2.23.0"
   },
   "dependencies": {
-    "leaflet": "^1.9.4"
+    "@maplibre/maplibre-gl-leaflet": "^0.0.22",
+    "leaflet": "^1.9.4",
+    "maplibre-gl": "^4.7.1"
   },
   "private": true
 }

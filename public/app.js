@@ -116,16 +116,58 @@
   const map = L.map('map', { zoomControl: false, attributionControl: true }).setView([23.7, 120.95], 7);
   L.control.zoom({ position: 'topright' }).addTo(map);
 
-  const emap = L.tileLayer('https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}', {
-    maxZoom: 19, maxNativeZoom: 19, minZoom: 6,
-    attribution: '&copy; <a href="https://maps.nlsc.gov.tw/" target="_blank" rel="noopener">內政部國土測繪中心</a>',
+  // 底圖：預設用 OpenFreeMap 的向量地圖（標籤改成只顯示中文），不支援 WebGL 時改用國土測繪中心的電子地圖
+  const NLSC_ATTR = '&copy; <a href="https://maps.nlsc.gov.tw/" target="_blank" rel="noopener">內政部國土測繪中心</a>';
+  const OFM_ATTR = '<a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
+  const nlsc = (layer) => L.tileLayer(`https://wmts.nlsc.gov.tw/wmts/${layer}/default/GoogleMapsCompatible/{z}/{y}/{x}`, {
+    maxZoom: 19, maxNativeZoom: 19, minZoom: 6, attribution: NLSC_ATTR,
   });
-  const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
+
+  const hasWebGL = (() => {
+    if (!window.maplibregl || !L.maplibreGL) return false;
+    try {
+      const c = document.createElement('canvas');
+      return !!(c.getContext('webgl2') || c.getContext('webgl'));
+    } catch { return false; }
+  })();
+
+  function vectorLayer(style) {
+    const layer = L.maplibreGL({
+      style: `https://tiles.openfreemap.org/styles/${style}`,
+      attribution: OFM_ATTR,
+      // 中日韓文字用系統字型畫，不用下載字型檔
+      localIdeographFontFamily: '"PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif',
+    });
+    // 原本的樣式是「英文＋當地文字」雙語標籤，改成只顯示中文
+    layer.on('add', () => {
+      const gl = layer.getMaplibreMap();
+      gl.on('style.load', () => {
+        for (const l of gl.getStyle().layers) {
+          if (l.type === 'symbol' && gl.getLayoutProperty(l.id, 'text-field') != null) {
+            gl.setLayoutProperty(l.id, 'text-field', ['coalesce', ['get', 'name:zh-Hant'], ['get', 'name']]);
+          }
+        }
+      });
+    });
+    return layer;
+  }
+
+  const basemaps = {};
+  if (hasWebGL) {
+    basemaps['簡潔地圖'] = vectorLayer('positron');
+    basemaps['詳細地圖'] = vectorLayer('liberty');
+  }
+  basemaps['國土測繪電子地圖'] = nlsc('EMAP');
+  basemaps['衛星影像'] = nlsc('PHOTO2');
+
+  const BASEMAP_KEY = 'basemap';
+  let saved = null;
+  try { saved = localStorage.getItem(BASEMAP_KEY); } catch { /* 無痕模式等 */ }
+  (basemaps[saved] || Object.values(basemaps)[0]).addTo(map);
+  L.control.layers(basemaps, null, { position: 'topright' }).addTo(map);
+  map.on('baselayerchange', (e) => {
+    try { localStorage.setItem(BASEMAP_KEY, e.name); } catch { /* 忽略 */ }
   });
-  emap.addTo(map);
-  L.control.layers({ '臺灣通用電子地圖': emap, 'OpenStreetMap': osm }, null, { position: 'topright' }).addTo(map);
 
   const layers = {
     zones: L.layerGroup().addTo(map),

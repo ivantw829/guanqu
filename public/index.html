@@ -10,6 +10,7 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -42,7 +43,8 @@
     <h3>資料來源</h3>
     <ul>
       <li>內政部警政署〈各縣(市)警察(分)局暨所屬分駐(派出)所地址資料〉</li>
-      <li>內政部國土測繪中心〈村里界圖〉、通用版電子地圖</li>
+      <li>內政部國土測繪中心〈村里界圖〉、通用版電子地圖、正射影像</li>
+      <li>底圖：OpenFreeMap、OpenMapTiles、OpenStreetMap 貢獻者</li>
     </ul>
     <p class="muted" id="dataDate"></p>
     <h3>隱私</h3>
@@ -52,6 +54,8 @@
   </dialog>
 
   <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="vendor/maplibre/maplibre-gl.js"></script>
+  <script src="vendor/maplibre/leaflet-maplibre-gl.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
