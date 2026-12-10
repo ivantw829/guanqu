@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14284b">
+  <meta name="description" content="定位你現在的位置，查出這裡歸哪個派出所、分局管，並在地圖上看到轄區範圍。">
+  <title>我在哪個派出所的轄區？</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="map" aria-label="地圖"></div>
+
+  <header class="topbar">
+    <img src="icon.svg" alt="" class="topbar-icon">
+    <h1>轄區查詢</h1>
+    <button type="button" class="icon-btn" id="infoBtn" aria-label="關於這個網頁">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 10.5v6M12 7.2v.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </header>
+
+  <button type="button" class="locate-btn" id="locateBtn" aria-label="定位我的位置">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.6" fill="currentColor"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  </button>
+
+  <section class="sheet" id="sheet" aria-live="polite">
+    <button type="button" class="sheet-handle" id="sheetHandle" aria-label="展開或收合資訊卡"><span></span></button>
+    <div class="sheet-body" id="sheetBody">
+      <!-- 由 app.js 填入 -->
+    </div>
+  </section>
+
+  <dialog id="about">
+    <h2>關於這個網頁</h2>
+    <p>定位你現在的位置，查出這裡歸哪個派出所（分駐所）、哪個分局管。也可以直接點地圖上的任何地方查詢。</p>
+    <h3>轄區是怎麼算的</h3>
+    <p>目前沒有全國統一的派出所轄區界線開放資料，所以轄區是推估的：派出所所在的村里歸該所管，其他村里歸同一鄉鎮市區內最近的派出所。多數情況會對，但也可能和實際轄區不同。<strong>正式的轄區以各縣市警察局公告為準。</strong></p>
+    <h3>資料來源</h3>
+    <ul>
+      <li>內政部警政署〈各縣(市)警察(分)局暨所屬分駐(派出)所地址資料〉</li>
+      <li>內政部國土測繪中心〈村里界圖〉、通用版電子地圖</li>
+    </ul>
+    <p class="muted" id="dataDate"></p>
+    <h3>隱私</h3>
+    <p>你的位置只在手機上計算，不會傳到任何伺服器。</p>
+    <p class="emergency-note">遇到緊急狀況，請直接撥打 <a href="tel:110">110</a>。</p>
+    <form method="dialog"><button class="btn btn-primary btn-block">知道了</button></form>
+  </dialog>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

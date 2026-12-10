@@ -1,0 +1,10 @@
+{
+  "name": "我在哪個派出所的轄區？",
+  "short_name": "轄區查詢",
+  "lang": "zh-Hant-TW",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#14284b",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

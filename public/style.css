@@ -1,0 +1,210 @@
+:root {
+  --navy: #14284b;
+  --navy-2: #1f3c6e;
+  --blue: #2563eb;
+  --blue-soft: #e8efff;
+  --ink: #18202e;
+  --ink-2: #4a5568;
+  --ink-3: #7a8699;
+  --line: #e3e7ee;
+  --bg: #ffffff;
+  --bg-2: #f4f6fa;
+  --red: #d92d20;
+  --red-soft: #fdecea;
+  --amber: #b45309;
+  --amber-soft: #fef3c7;
+  --radius: 18px;
+  --sheet-peek: 46vh;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg-2); }
+button { font: inherit; color: inherit; }
+
+#map { position: fixed; inset: 0; z-index: 0; background: #dfe6ee; }
+
+/* ---------- 頂部標題列 ---------- */
+.topbar {
+  position: fixed; z-index: 500;
+  top: calc(10px + var(--safe-t)); left: 12px; right: 12px;
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 8px 8px 12px;
+  background: rgba(255, 255, 255, .94);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-radius: 14px;
+  box-shadow: 0 2px 12px rgba(20, 40, 75, .14);
+}
+.topbar-icon { width: 28px; height: 28px; }
+.topbar h1 { flex: 1; margin: 0; font-size: 17px; font-weight: 700; letter-spacing: .02em; color: var(--navy); }
+.icon-btn {
+  width: 36px; height: 36px; border: 0; border-radius: 10px; background: transparent;
+  display: grid; place-items: center; color: var(--ink-2); cursor: pointer;
+}
+.icon-btn svg { width: 22px; height: 22px; }
+.icon-btn:active { background: var(--bg-2); }
+
+/* ---------- 定位按鈕 ---------- */
+.locate-btn {
+  position: fixed; z-index: 600; right: 14px;
+  bottom: calc(var(--sheet-h, var(--sheet-peek)) + 14px);
+  width: 56px; height: 56px; border-radius: 50%; border: 0;
+  background: var(--blue); color: #fff; cursor: pointer;
+  display: grid; place-items: center;
+  box-shadow: 0 6px 18px rgba(37, 99, 235, .4);
+  transition: bottom .25s ease, transform .1s;
+}
+.locate-btn svg { width: 26px; height: 26px; }
+.locate-btn:active { transform: scale(.94); }
+.locate-btn.busy svg { animation: spin 1.2s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- 底部資訊卡 ---------- */
+.sheet {
+  position: fixed; z-index: 700; left: 0; right: 0; bottom: 0;
+  height: var(--sheet-h, var(--sheet-peek));
+  max-height: calc(100vh - 80px - var(--safe-t));
+  background: var(--bg);
+  border-radius: var(--radius) var(--radius) 0 0;
+  box-shadow: 0 -4px 24px rgba(20, 40, 75, .16);
+  display: flex; flex-direction: column;
+  transition: height .25s ease;
+}
+body.sheet-collapsed { --sheet-h: 150px; }
+body.sheet-expanded { --sheet-h: 82vh; }
+.sheet-handle {
+  flex: none; height: 26px; border: 0; background: transparent; cursor: pointer;
+  display: grid; place-items: center; touch-action: none;
+}
+.sheet-handle span { width: 40px; height: 5px; border-radius: 3px; background: #cfd6e0; }
+.sheet-body {
+  flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 0 18px calc(18px + var(--safe-b));
+}
+
+/* 卡片內容 */
+.place { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink-2); margin: 2px 0 10px; }
+.place svg { width: 16px; height: 16px; flex: none; color: var(--blue); }
+.place .src { margin-left: auto; font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+
+.label { font-size: 13px; color: var(--ink-3); margin: 0 0 4px; display: flex; align-items: center; gap: 6px; }
+.badge { font-size: 11px; padding: 1px 7px; border-radius: 99px; background: var(--amber-soft); color: var(--amber); font-weight: 600; }
+.station-name { font-size: 26px; font-weight: 800; margin: 0; color: var(--navy); line-height: 1.25; }
+.station-sub { font-size: 15px; color: var(--ink-2); margin: 4px 0 0; }
+
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 12px; }
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 0 14px; border-radius: 12px; border: 0;
+  font-size: 16px; font-weight: 600; text-decoration: none; cursor: pointer;
+}
+.btn svg { width: 20px; height: 20px; flex: none; }
+.btn-primary { background: var(--navy); color: #fff; }
+.btn-secondary { background: var(--blue-soft); color: var(--navy-2); }
+.btn-danger { background: var(--red); color: #fff; }
+.btn-block { width: 100%; }
+.btn:active { filter: brightness(.92); }
+
+.facts { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.facts li { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.facts .k { flex: none; width: 4em; color: var(--ink-3); }
+.facts .v { flex: 1; color: var(--ink); word-break: break-all; }
+.facts a { color: var(--blue); text-decoration: none; }
+
+.nearest {
+  margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--bg-2);
+  display: flex; align-items: center; gap: 12px; font-size: 14px;
+}
+.nearest .txt { flex: 1; }
+.nearest b { display: block; font-size: 15px; color: var(--ink); }
+.nearest span { color: var(--ink-3); font-size: 13px; }
+.nearest .call {
+  flex: none; width: 42px; height: 42px; border-radius: 50%; background: var(--navy); color: #fff;
+  display: grid; place-items: center;
+}
+.nearest .call svg { width: 20px; height: 20px; }
+
+.emergency {
+  margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--red-soft);
+  display: flex; align-items: center; gap: 12px;
+}
+.emergency .txt { flex: 1; font-size: 14px; color: #7a1a12; }
+.emergency .txt b { display: block; font-size: 15px; }
+.emergency .btn { min-height: 42px; padding: 0 16px; }
+
+.note { font-size: 12px; color: var(--ink-3); line-height: 1.6; margin: 14px 0 0; }
+.note a { color: var(--ink-2); }
+
+/* 初始、讀取、錯誤狀態 */
+.intro h2 { font-size: 21px; margin: 4px 0 6px; color: var(--navy); }
+.intro p { margin: 0 0 14px; font-size: 15px; color: var(--ink-2); line-height: 1.6; }
+.state { display: flex; align-items: center; gap: 12px; padding: 18px 0; font-size: 16px; color: var(--ink-2); }
+.spinner { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--blue-soft); border-top-color: var(--blue); animation: spin .8s linear infinite; }
+.error-box { padding: 14px; border-radius: 12px; background: var(--amber-soft); color: #6b3d06; font-size: 14px; line-height: 1.6; margin: 4px 0 12px; }
+.error-box b { display: block; font-size: 15px; margin-bottom: 2px; }
+
+/* collapsed 時只露出最重要的一行（只在手機版） */
+@media (max-width: 819px) {
+  body.sheet-collapsed .sheet-body > :not(.peek) { display: none; }
+}
+
+/* ---------- 地圖標記 ---------- */
+.me-dot {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--blue); border: 3px solid #fff;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, .35), 0 2px 6px rgba(0, 0, 0, .3);
+}
+.pin { width: 30px; height: 40px; }
+.station-icon {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  background: #fff; border: 2px solid var(--navy-2); color: var(--navy-2);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .25);
+}
+.station-icon svg { width: 15px; height: 15px; }
+.station-icon.main { width: 40px; height: 40px; background: var(--navy); color: #fff; border-color: #fff; border-width: 3px; }
+.station-icon.main svg { width: 20px; height: 20px; }
+.leaflet-tooltip.zone-label {
+  background: transparent; border: 0; box-shadow: none; padding: 0;
+  font-weight: 700; font-size: 13px; color: var(--navy);
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff;
+}
+.leaflet-tooltip.zone-label::before { display: none; }
+.leaflet-popup-content { font-family: inherit; font-size: 14px; margin: 12px 14px; }
+.leaflet-popup-content b { font-size: 15px; color: var(--navy); }
+.leaflet-popup-content a { color: var(--blue); }
+.leaflet-control-attribution { font-size: 10px; }
+.leaflet-top { top: calc(64px + var(--safe-t)); }
+.leaflet-bottom { bottom: var(--sheet-h, var(--sheet-peek)); transition: bottom .25s ease; }
+
+/* ---------- 關於對話框 ---------- */
+dialog {
+  width: min(92vw, 460px); max-height: 86vh; border: 0; border-radius: var(--radius);
+  padding: 20px 20px 16px; color: var(--ink); line-height: 1.65; font-size: 15px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .3);
+}
+dialog::backdrop { background: rgba(10, 20, 40, .45); }
+dialog h2 { margin: 0 0 8px; font-size: 20px; color: var(--navy); }
+dialog h3 { margin: 16px 0 4px; font-size: 15px; color: var(--navy-2); }
+dialog p, dialog ul { margin: 0 0 8px; }
+dialog ul { padding-left: 1.2em; }
+dialog .muted { color: var(--ink-3); font-size: 13px; }
+dialog .emergency-note { margin: 14px 0; padding: 10px 12px; border-radius: 10px; background: var(--red-soft); color: #7a1a12; }
+dialog .emergency-note a { color: var(--red); font-weight: 700; }
+
+/* ---------- 桌機：資訊卡改成左側面板 ---------- */
+@media (min-width: 820px) {
+  .topbar { right: auto; width: 380px; left: 16px; top: 16px; }
+  .sheet {
+    left: 16px; right: auto; top: 80px; bottom: 16px; width: 380px;
+    height: auto; max-height: none; border-radius: var(--radius);
+  }
+  .sheet-handle { display: none; }
+  .sheet-body { padding-top: 18px; }
+  .locate-btn { bottom: 28px; right: 20px; }
+  .leaflet-bottom { bottom: 0; }
+  .leaflet-top { top: 0; }
+}

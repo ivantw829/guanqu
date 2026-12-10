@@ -1,0 +1,51 @@
+# 我在哪個派出所的轄區？
+
+手機優先的網頁：定位使用者現在的位置，查出這裡歸哪個派出所（分駐所）、哪個分局管，並在地圖上畫出轄區範圍。也可以直接點地圖上任何地方查詢。
+
+- 純靜態網站，沒有後端，位置只在瀏覽器裡計算，不會上傳。
+- 支援臺灣本島、澎湖、金門、馬祖。
+- 地圖底圖用內政部國土測繪中心的通用版電子地圖（可切換成 OpenStreetMap）。
+
+## 轄區怎麼算的
+
+目前沒有全國統一的「派出所轄區界線」開放資料，所以轄區是**推估**的：
+
+1. 派出所座標落在哪個村里，那個村里就歸它。
+2. 其他村里歸「同一鄉鎮市區內，離村里中心最近的派出所」。
+3. 鄉鎮市區內沒有派出所時，改找同縣市最近的。
+
+網頁上會標示「推估」，並提醒正式轄區以各縣市警察局公告為準。之後若取得某些縣市官方的「派出所轄區 vs 村里」對照表，可以在 `scripts/build-data.mjs` 第 3 步覆蓋推估結果。
+
+## 資料來源
+
+| 資料 | 來源 |
+| --- | --- |
+| 派出所位置、電話、上級分局 | 內政部警政署〈各縣(市)警察(分)局暨所屬分駐(派出)所地址資料〉，[data.gov.tw #5958](https://data.gov.tw/dataset/5958)（TWD97 TM2 座標） |
+| 村里界 | 內政部國土測繪中心〈村里界圖(TWD97經緯度)〉，[data.gov.tw #7438](https://data.gov.tw/dataset/7438) |
+| 底圖 | 國土測繪中心通用版電子地圖 WMTS |
+
+## 開發
+
+```bash
+npm install
+npm run fetch-data     # 下載原始資料到 raw/（不進 git）
+npm run build-data     # 產生 public/data/（約 10 MB，依縣市切檔，前端只載入需要的縣市）
+npm run serve          # http://localhost:8730/
+```
+
+- `public/` 就是整個網站，可以直接部署到 GitHub Pages 等靜態主機。**定位功能需要 HTTPS**（localhost 除外）。
+- Leaflet 放在 `public/vendor/leaflet/`（`npm run vendor` 從 node_modules 複製），不依賴外部 CDN。
+
+### 檔案
+
+```
+public/
+  index.html  style.css  app.js     網頁本體
+  data/index.json                   各縣市範圍
+  data/stations.json                全部警察單位
+  data/v/<縣市代碼>.json             村里面＋推估的負責派出所
+  data/z/<縣市代碼>.json             依派出所合併後的轄區面
+scripts/
+  fetch-data.sh                     下載原始資料
+  build-data.mjs                    座標轉換、村里歸屬推估、簡化與切檔（用 mapshaper、proj4）
+```
