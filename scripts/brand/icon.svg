@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1f3c6e"/>
+      <stop offset="1" stop-color="#14284b"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <!-- 轄區 -->
+  <path d="M8.5 41.5 20 35.5l9 3.5 10.5-6 12 4.5 4 12-9.5 7-14-2.5-12.5 2.5-6-6.5Z" fill="#2563eb" stroke="#60a5fa" stroke-width="1.6" stroke-linejoin="round"/>
+  <!-- 定位點 -->
+  <ellipse cx="32" cy="50.2" rx="5" ry="1.6" fill="#0b1a33" opacity=".45"/>
+  <path d="M32 49.5S18.5 37.6 18.5 25.5a13.5 13.5 0 0 1 27 0C45.5 37.6 32 49.5 32 49.5Z" fill="#fff"/>
+  <!-- 警徽星 -->
+  <path d="m32 17.6 2.35 4.77 5.26.76-3.8 3.71.9 5.24L32 29.6l-4.7 2.48.9-5.24-3.8-3.71 5.26-.76Z" fill="#14284b"/>
+</svg>

@@ -50,6 +50,7 @@ public/
   data/v/<縣市代碼>.json             村里面＋推估的負責派出所
   data/z/<縣市代碼>.json             依派出所合併後的轄區面
 scripts/
+  brand/build.sh                    重新產生圖示（favicon、主畫面圖示）與分享預覽圖 og-image.png
   fetch-data.sh                     下載原始資料
   build-data.mjs                    座標轉換、村里歸屬推估、簡化與切檔（用 mapshaper、proj4）
 ```
