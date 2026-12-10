@@ -90,7 +90,7 @@ git push --follow-tags     # GitHub Actions（.github/workflows/android.yml）�
 
 **簽章金鑰**：每一版都必須用同一把金鑰簽章，手機才能直接覆蓋安裝。金鑰放在 GitHub repository secrets：`ANDROID_KEYSTORE_BASE64`（keystore 檔的 base64）、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS`、`ANDROID_KEY_PASSWORD`。沒有設定時發版流程會直接失敗。keystore 檔請另外備份，遺失就只能請使用者解除安裝後重裝。
 
-**本機打包**（需要 JDK 21 與 Android SDK）：
+**本機打包**（需要 Node.js 24 以上、JDK 21 與 Android SDK）：
 
 ```bash
 npm run apk                # debug 版 guanqu-debug.apk，自己測試用

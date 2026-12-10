@@ -39,7 +39,7 @@ jobs:
           fetch-depth: 0 # 版本說明要列出上一版到這一版之間的 commit
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24 # Capacitor 9 的 CLI 需要 Node 24 以上
           cache: npm
       - uses: actions/setup-java@v6
         with:
