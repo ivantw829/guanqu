@@ -2,7 +2,16 @@
 
 > 這裡歸哪個派出所管？
 
+<p>
+  <a href="https://cop.asdtw.org/"><img src="https://img.shields.io/badge/%E7%B7%9A%E4%B8%8A%E4%BD%BF%E7%94%A8-3a3a3c?style=for-the-badge&logo=googlemaps&logoColor=white" alt="線上使用"></a>
+  <a href="https://github.com/ivantw829/guanqu/releases/latest/download/guanqu.apk"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BC%89%20Android%20App-3a3a3c?style=for-the-badge&logo=android&logoColor=white" alt="下載 Android App（APK）"></a>
+  <a href="https://cop.asdtw.org/about/"><img src="https://img.shields.io/badge/%E5%B0%88%E6%A1%88%E4%BB%8B%E7%B4%B9-3a3a3c?style=for-the-badge&logo=readthedocs&logoColor=white" alt="專案介紹頁"></a>
+  <a href="https://github.com/ivantw829/guanqu/releases/latest"><img src="https://img.shields.io/github/v/release/ivantw829/guanqu?style=for-the-badge&label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC&color=6e6e73" alt="最新版本"></a>
+</p>
+
 **網址：https://cop.asdtw.org/**（介紹頁：https://cop.asdtw.org/about/）
+
+Android 手機可以直接下載上面的 APK 安裝，App 每次開啟時會自動檢查新版本；電腦上可以到[介紹頁](https://cop.asdtw.org/about/#download)用手機掃 QR code 下載。
 
 手機優先的網頁：定位使用者現在的位置，查出這裡歸哪個派出所（分駐所）、哪個分局管，並在地圖上畫出轄區範圍。也可以直接點地圖上任何地方查詢。
 
