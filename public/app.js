@@ -300,7 +300,7 @@
   function showIntro() {
     body.innerHTML = `
       <div class="intro peek">
-        <h2>我在哪個派出所的轄區？</h2>
+        <h2>這裡歸哪個派出所管？</h2>
       </div>
       <div class="intro">
         <p>按下定位，查出你現在的位置歸哪個派出所、哪個分局管。也可以直接點地圖上任何地方查詢。</p>

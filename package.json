@@ -1,7 +1,7 @@
 {
-  "name": "police-jurisdiction",
+  "name": "guanqu",
   "version": "1.0.0",
-  "description": "定位使用者所在位置，查詢所屬派出所轄區",
+  "description": "找管區：定位所在位置，查詢負責的派出所與轄區範圍",
   "scripts": {
     "fetch-data": "scripts/fetch-data.sh",
     "build-data": "node scripts/build-data.mjs",

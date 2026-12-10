@@ -4,8 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#14284b">
-  <meta name="description" content="定位你現在的位置，查出這裡歸哪個派出所、分局管，並在地圖上看到轄區範圍。">
-  <title>我在哪個派出所的轄區？</title>
+  <meta name="description" content="找管區：一鍵定位，查出你所在的地方歸哪個派出所、哪個分局管，並在地圖上看到轄區範圍。">
+  <title>找管區｜這裡歸哪個派出所管？</title>
+  <meta name="application-name" content="找管區">
+  <meta name="apple-mobile-web-app-title" content="找管區">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="找管區">
+  <meta property="og:title" content="找管區｜這裡歸哪個派出所管？">
+  <meta property="og:description" content="一鍵定位，查出你所在的地方歸哪個派出所、哪個分局管，並在地圖上看到轄區範圍。">
+  <meta property="og:url" content="https://ivantw829.github.io/guanqu/">
+  <meta property="og:locale" content="zh_TW">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
@@ -18,8 +26,8 @@
 
   <header class="topbar">
     <img src="icon.svg" alt="" class="topbar-icon">
-    <h1>轄區查詢</h1>
-    <button type="button" class="icon-btn" id="infoBtn" aria-label="關於這個網頁">
+    <h1>找管區</h1>
+    <button type="button" class="icon-btn" id="infoBtn" aria-label="關於找管區">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 10.5v6M12 7.2v.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
   </header>
@@ -36,7 +44,7 @@
   </section>
 
   <dialog id="about">
-    <h2>關於這個網頁</h2>
+    <h2>關於找管區</h2>
     <p>定位你現在的位置，查出這裡歸哪個派出所（分駐所）、哪個分局管。也可以直接點地圖上的任何地方查詢。</p>
     <h3>轄區是怎麼算的</h3>
     <p>目前沒有全國統一的派出所轄區界線開放資料，所以轄區是推估的：派出所所在的村里歸該所管，其他村里歸同一鄉鎮市區內最近的派出所。多數情況會對，但也可能和實際轄區不同。<strong>正式的轄區以各縣市警察局公告為準。</strong></p>

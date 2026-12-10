@@ -1,6 +1,7 @@
 {
-  "name": "我在哪個派出所的轄區？",
-  "short_name": "轄區查詢",
+  "name": "找管區",
+  "short_name": "找管區",
+  "description": "這裡歸哪個派出所管？一鍵定位查出負責的派出所與轄區範圍。",
   "lang": "zh-Hant-TW",
   "start_url": "./",
   "display": "standalone",
