@@ -63,3 +63,7 @@ scripts/
   fetch-data.sh                     下載原始資料
   build-data.mjs                    座標轉換、村里歸屬推估、簡化與切檔（用 mapshaper、proj4）
 ```
+
+## 授權
+
+程式碼以 [MIT 授權](LICENSE)釋出。`public/data/` 裡的派出所與村里資料轉製自政府開放資料，依[政府資料開放授權條款](https://data.gov.tw/license)使用；底圖資料各依其來源的授權條款（OpenStreetMap 為 ODbL）。

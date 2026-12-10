@@ -11,7 +11,7 @@
     "check": "node --check public/app.js && node --check public/sw.js && node --check scripts/build-data.mjs"
   },
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "type": "module",
   "devDependencies": {
     "mapshaper": "^0.8.21",
