@@ -7,28 +7,28 @@
   html, body { width: 1200px; height: 630px; overflow: hidden; }
   body {
     font-family: "PingFang TC", "Noto Sans TC", sans-serif;
-    color: #fff;
+    color: #fdf6ec;
     background:
-      radial-gradient(760px 520px at 88% 105%, rgba(30, 79, 214, .75), transparent 62%),
-      linear-gradient(150deg, #1a3a7a 0%, #0d2554 52%, #081a3d 100%);
+      radial-gradient(760px 520px at 88% 105%, rgba(253, 246, 236, .10), transparent 62%),
+      linear-gradient(150deg, #4a4a4d 0%, #3a3a3c 52%, #2a2a2c 100%);
     position: relative;
   }
   /* 背景：村里界般的細線，加上一個放大的「匚」 */
   .bg { position: absolute; inset: 0; }
   .left { position: absolute; left: 84px; top: 86px; width: 640px; }
   .brand { display: flex; align-items: center; gap: 28px; }
-  .brand img { width: 124px; height: 124px; filter: drop-shadow(0 12px 26px rgba(0, 0, 0, .4)); }
+  .brand img { width: 124px; height: 124px; border-radius: 29px; box-shadow: 0 0 0 2px rgba(253, 246, 236, .22), 0 12px 26px rgba(0, 0, 0, .4); }
   .brand h1 { font-size: 132px; font-weight: 800; letter-spacing: .04em; line-height: 1; }
   .tagline { margin-top: 46px; font-size: 54px; font-weight: 700; line-height: 1.3; }
-  .tagline em { font-style: normal; color: #fbbf24; }
-  .desc { margin-top: 16px; font-size: 27px; color: #c4d2ec; line-height: 1.6; }
+  .tagline em { font-style: normal; color: #3a3a3c; background: #fdf6ec; padding: 0 .14em; border-radius: 10px; }
+  .desc { margin-top: 16px; font-size: 27px; color: #c7c7cc; line-height: 1.6; }
   .chips { display: flex; gap: 12px; margin-top: 32px; }
-  .chip { padding: 9px 20px; border-radius: 99px; background: rgba(255, 255, 255, .1); border: 1.5px solid rgba(255, 255, 255, .22); font-size: 23px; font-weight: 600; }
-  .chip::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #fbbf24; margin-right: 10px; vertical-align: 3px; }
-  .url { position: absolute; left: 84px; bottom: 44px; font-size: 22px; color: #8ea4cc; letter-spacing: .02em; }
+  .chip { padding: 9px 20px; border-radius: 99px; background: rgba(253, 246, 236, .08); border: 1.5px solid rgba(253, 246, 236, .22); font-size: 23px; font-weight: 600; }
+  .chip::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #fdf6ec; margin-right: 10px; vertical-align: 3px; }
+  .url { position: absolute; left: 84px; bottom: 44px; font-size: 22px; color: #98989d; letter-spacing: .02em; }
   .phone {
     position: absolute; right: 86px; top: 54px; width: 330px; height: 714px;
-    border-radius: 46px; background: #050d1f; padding: 11px;
+    border-radius: 46px; background: #1c1c1e; padding: 11px;
     box-shadow: 0 30px 80px rgba(0, 0, 0, .55), 0 0 0 2px rgba(255, 255, 255, .14) inset;
     transform: rotate(3deg); transform-origin: 50% 0;
   }
@@ -38,7 +38,7 @@
 </head>
 <body>
   <svg class="bg" viewBox="0 0 1200 630">
-    <g fill="none" stroke="#9cc0ff" stroke-width="2" opacity=".12">
+    <g fill="none" stroke="#fdf6ec" stroke-width="2" opacity=".08">
       <path d="M-20 190 150 130 300 220 470 160 640 240 820 180"/>
       <path d="M-20 430 120 370 260 460 420 400 560 480 700 430"/>
       <path d="M200 -20 230 140 160 310 250 480 210 650"/>

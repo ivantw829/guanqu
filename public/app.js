@@ -6,11 +6,11 @@
   const $ = (sel) => document.querySelector(sel);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  const COLOR = { navy: '#0d2554', blue: '#1e4fd6' };
+  const COLOR = { navy: '#3a3a3c', blue: '#2c2c2e' };
 
   const ICON = {
     // 和 logo 同款的定位針：黃色針身、針頭是方形的「口」
-    brandPin: '<svg viewBox="0 0 24 31" aria-hidden="true"><path d="M12 30S1.2 20.8 1.2 12a10.8 10.8 0 0 1 21.6 0C22.8 20.8 12 30 12 30Z" fill="#fbbf24" stroke="#0d2554" stroke-width="1.6"/><rect x="8" y="8" width="8" height="8" rx="1.6" fill="#0d2554"/></svg>',
+    brandPin: '<svg viewBox="0 0 24 31" aria-hidden="true"><path d="M12 30S1.2 20.8 1.2 12a10.8 10.8 0 0 1 21.6 0C22.8 20.8 12 30 12 30Z" fill="#3a3a3c" stroke="#fdf6ec" stroke-width="1.6"/><rect x="8" y="8" width="8" height="8" rx="1.6" fill="#fdf6ec"/></svg>',
     share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11M7.5 7.5 12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 11H5v9.5h14V11h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.3 7-12a7 7 0 1 0-14 0c0 5.7 7 12 7 12Z" fill="currentColor"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg>',
     phone: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.6l1.4 4.2-2 1.4a11.5 11.5 0 0 0 6.3 6.3l1.4-2 4.2 1.4v2.6a2 2 0 0 1-2.2 2A16.6 16.6 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z" fill="currentColor"/></svg>',
