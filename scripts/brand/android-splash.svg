@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Android 啟動畫面：深灰底，圖案放中間 -->
+  <rect width="64" height="64" fill="#3a3a3c"/>
+  <g transform="translate(32 32) scale(.22) translate(-32 -32)">
+  <!-- 「區」的外框「匚」 -->
+  <path d="M49.5 14H15.5v36h34" fill="none" stroke="#fdf6ec" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- 定位針，針頭的洞是「口」 -->
+  <path d="M34.5 45.5s-10.5-8.9-10.5-17.3a10.5 10.5 0 0 1 21 0c0 8.4-10.5 17.3-10.5 17.3Z" fill="#fdf6ec"/>
+  <rect x="30.6" y="24.3" width="7.8" height="7.8" rx="1.6" fill="#3a3a3c"/>
+  </g>
+</svg>

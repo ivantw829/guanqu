@@ -8,6 +8,12 @@
 
   const COLOR = { navy: '#3a3a3c', blue: '#2c2c2e' };
 
+  // Android App（Capacitor）：網站檔案打包在 APK 裡，網址是 https://localhost/。
+  // App 裡沒有給搜尋引擎的文字頁，分享連結和文字頁一律指向正式網站
+  const CAP = window.Capacitor;
+  const NATIVE = !!CAP?.isNativePlatform?.();
+  const SITE = 'https://cop.asdtw.org/';
+
   const ICON = {
     // 和 logo 同款的定位針：深灰針身、針頭是方形的「口」
     brandPin:'<svg viewBox="0 0 24 31" aria-hidden="true"><path d="M12 30S1.2 20.8 1.2 12a10.8 10.8 0 0 1 21.6 0C22.8 20.8 12 30 12 30Z" fill="#3a3a3c" stroke="#fdf6ec" stroke-width="1.6"/><rect x="8" y="8" width="8" height="8" rx="1.6" fill="#fdf6ec"/></svg>',
@@ -607,9 +613,13 @@
   async function share() {
     if (!lastResult) return;
     const { point, where, station } = lastResult;
-    const url = location.href.split('#')[0] + pointHash(point);
+    const url = (NATIVE ? SITE : location.href.split('#')[0]) + pointHash(point);
     const text = `${where}：由「${station.name}」負責（推估）`;
-    if (navigator.share) {
+    if (NATIVE) {
+      try { await CAP.nativePromise('Share', 'share', { title: '找管區', text, url, dialogTitle: '分享查詢結果' }); return; } catch (e) {
+        if (/cancel/i.test(e?.message || '')) return;
+      }
+    } else if (navigator.share) {
       try { await navigator.share({ title: '找管區', text, url }); return; } catch (e) {
         if (e.name === 'AbortError') return;
       }
@@ -693,7 +703,9 @@
         done();
         if (queryId !== startedAt) return;
         const msg = {
-          1: ['沒有定位權限', '請到瀏覽器或手機設定裡允許這個網頁使用位置，再按一次定位。iPhone：設定 → 隱私權與安全性 → 定位服務 → Safari 網站。'],
+          1: ['沒有定位權限', NATIVE
+            ? '請到手機的「設定 → 應用程式 → 找管區 → 權限 → 位置」允許使用位置，再按一次定位。'
+            : '請到瀏覽器或手機設定裡允許這個網頁使用位置，再按一次定位。iPhone：設定 → 隱私權與安全性 → 定位服務 → Safari 網站。'],
           2: ['目前無法取得位置', '請確認手機的定位服務有開啟，或到收訊較好的地方再試一次。'],
           3: ['定位逾時', '花太久時間還沒取得位置，請再試一次。'],
         }[err.code] || ['定位失敗', esc(err.message)];
@@ -723,8 +735,111 @@
     if (p) query(p[0], p[1], { fromHash: true });
   });
 
-  // 離線快取：第二次打開更快，沒網路時也能查已經看過的縣市
-  if ('serviceWorker' in navigator && window.isSecureContext) {
+  // ---------- Android App ----------
+
+  // 新版 APK 發布在 GitHub Releases（網頁版「關於」裡的下載連結寫在 index.html）
+  const REPO = 'ivantw829/guanqu';
+
+  if (NATIVE) {
+    // 文字頁（c/ t/ s/）和介紹頁（about/）沒有打包進 App：改開正式網站（Capacitor 會交給瀏覽器開）
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('a[href]');
+      if (!a) return;
+      const u = new URL(a.getAttribute('href'), location.href);
+      if (u.origin === location.origin && /^\/(c|t|s|about)\//.test(u.pathname)) a.href = SITE + u.pathname.slice(1) + u.search;
+    }, true);
+
+    // 返回鍵：先關掉開著的對話框，沒有的話才離開 App
+    CAP.addListener('App', 'backButton', () => {
+      const dlg = [...document.querySelectorAll('dialog[open]')].pop(); // 最上層的對話框
+      if (dlg) dlg.close();
+      else CAP.nativePromise('App', 'exitApp').catch(() => {});
+    });
+
+    initAppUpdate();
+  }
+
+  // 版本號 x.y.z 比大小，a 比 b 新回傳 true
+  function newer(a, b) {
+    const pa = a.split('.').map(Number), pb = b.split('.').map(Number);
+    for (let i = 0; i < 3; i++) {
+      if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) > (pb[i] || 0);
+    }
+    return false;
+  }
+
+  // 每次開啟 App 時向 GitHub 查最新的 Release，有新版就跳出更新提示。
+  // 查不到（沒網路、GitHub 限流）就算了，不影響使用
+  async function initAppUpdate() {
+    let current = '';
+    try { current = (await CAP.nativePromise('App', 'getInfo')).version; } catch { return; }
+    const info = $('#appInfo');
+    const setInfo = (html) => { if (info) info.innerHTML = `目前版本 ${esc(current)}。${html}`; };
+    setInfo(`<a href="#" data-action="check-update">檢查更新</a>`);
+    info?.addEventListener('click', (e) => {
+      if (!e.target.closest('[data-action="check-update"]')) return;
+      e.preventDefault();
+      checkUpdate(true);
+    });
+
+    async function checkUpdate(manual) {
+      if (manual) setInfo('檢查中…');
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 10000);
+      try {
+        // 不要加 cache: 'no-store'：瀏覽器會多送 Cache-Control 標頭，GitHub 的 CORS 不允許，請求會失敗
+        const r = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { signal: ctrl.signal });
+        // 404：還沒有發布過任何 Release，當作已是最新版
+        if (r.status === 404) { setInfo(manual ? '已經是最新版本。<a href="#" data-action="check-update">再檢查一次</a>' : '<a href="#" data-action="check-update">檢查更新</a>'); return; }
+        if (!r.ok) throw new Error(`GitHub ${r.status}`);
+        const rel = await r.json();
+        const latest = String(rel.tag_name || '').replace(/^v/, '');
+        const apk = (rel.assets || []).find((a) => /\.apk$/i.test(a.name));
+        const url = apk?.browser_download_url || '';
+        if (!/^\d+\.\d+\.\d+$/.test(latest) || !url.startsWith('https://github.com/')) throw new Error('Release 格式不對');
+        if (newer(latest, current)) {
+          setInfo(`有新版本 ${esc(latest)}：<a href="${esc(url)}">下載更新</a>`);
+          showUpdate(latest, url, rel.body || '');
+        } else {
+          setInfo(manual ? '已經是最新版本。<a href="#" data-action="check-update">再檢查一次</a>' : '<a href="#" data-action="check-update">檢查更新</a>');
+        }
+      } catch (err) {
+        console.warn('檢查更新失敗', err);
+        setInfo(`${manual ? '檢查更新失敗，請確認網路連線。' : ''}<a href="#" data-action="check-update">${manual ? '再試一次' : '檢查更新'}</a>`);
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function showUpdate(latest, url, notes) {
+      let dlg = $('#update');
+      if (!dlg) {
+        dlg = document.createElement('dialog');
+        dlg.id = 'update';
+        dlg.setAttribute('aria-labelledby', 'updateTitle');
+        document.body.append(dlg);
+      }
+      // 版本說明只取前幾行純文字，太長的截掉
+      const lines = notes.replace(/\r/g, '').split('\n').filter((l) => !/^\s*#|Full Changelog/.test(l))
+        .map((l) => l.replace(/^[>*\-\s]+/, '').replace(/\*\*/g, '').replace(/ by @\S+( in \S+)?$/, '').trim()).filter(Boolean);
+      const shown = lines.slice(0, 8);
+      dlg.innerHTML = `
+        <h2 id="updateTitle">有新版本</h2>
+        <p>找管區 ${esc(latest)} 已經推出（目前是 ${esc(current)}）。</p>
+        ${shown.length ? `<ul>${shown.map((l) => `<li>${esc(l)}</li>`).join('')}${lines.length > shown.length ? '<li>…</li>' : ''}</ul>` : ''}
+        <p class="muted">按「下載更新」會用瀏覽器下載安裝檔，下載完點開就能安裝，會直接覆蓋目前的版本。第一次安裝可能要允許瀏覽器「安裝不明的應用程式」。</p>
+        <a class="btn btn-primary btn-block update-btn" href="${esc(url)}">下載更新</a>
+        <form method="dialog"><button class="btn btn-ghost btn-block">稍後再說</button></form>`;
+      dlg.querySelector('a.btn').addEventListener('click', () => setTimeout(() => dlg.close(), 300));
+      if (!dlg.open) dlg.showModal();
+    }
+
+    checkUpdate(false);
+  }
+
+  // 離線快取：第二次打開更快，沒網路時也能查已經看過的縣市。
+  // App 的檔案本來就在手機裡，不需要（Android WebView 也不一定支援）
+  if (!NATIVE && 'serviceWorker' in navigator && window.isSecureContext) {
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   }
 })();

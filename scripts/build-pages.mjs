@@ -198,7 +198,7 @@ ${body}
 <footer class="site-foot">
   <p>轄區是依村里界與派出所位置推估的，可能和實際不同，正式轄區以各縣市警察局公告為準。遇到緊急狀況請直接撥打 <a href="tel:110">110</a>。</p>
   <p>資料來源：內政部警政署〈各縣(市)警察(分)局暨所屬分駐(派出)所地址資料〉、內政部國土測繪中心〈村里界圖〉。資料整理日期：${esc(built)}。</p>
-  <p><a href="${up}">找管區首頁</a>・<a href="${up}c/">各縣市派出所列表</a></p>
+  <p><a href="${up}">找管區首頁</a>・<a href="${up}c/">各縣市派出所列表</a>・<a href="${up}about/">關於找管區與 Android App</a></p>
 </footer>
 </body>
 </html>
@@ -440,7 +440,7 @@ for (const [url, html] of pages) {
   bytes += Buffer.byteLength(html);
 }
 
-const urls = ['/', ...pages.map(([u]) => u)];
+const urls = ['/', '/about/', ...pages.map(([u]) => u)];
 fs.writeFileSync(path.join(PUBLIC, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((u) => `<url><loc>${SITE}${u}</loc><lastmod>${built}</lastmod></url>`).join('\n')}

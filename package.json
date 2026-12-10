@@ -10,16 +10,25 @@
     "serve": "python3 -m http.server 8730 --directory public",
     "brand": "scripts/brand/build.sh",
     "screenshots": "node scripts/screenshots.mjs",
-    "check": "node --check public/app.js && node --check public/sw.js && node --check scripts/build-data.mjs && node --check scripts/check-data.mjs && node --check scripts/build-pages.mjs && node scripts/check-data.mjs"
+    "app:www": "node scripts/build-app.mjs",
+    "app:icons": "scripts/brand/android.sh",
+    "apk": "scripts/build-apk.sh",
+    "check": "node --check public/app.js && node --check public/sw.js && node --check scripts/build-data.mjs && node --check scripts/check-data.mjs && node --check scripts/build-pages.mjs && node --check scripts/build-app.mjs && node scripts/check-data.mjs"
   },
   "author": "",
   "license": "MIT",
   "type": "module",
   "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.1.1",
     "mapshaper": "^0.8.21",
     "proj4": "^2.23.0"
   },
   "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.1.1",
+    "@capacitor/share": "^9.0.2",
     "@maplibre/maplibre-gl-leaflet": "^0.0.22",
     "leaflet": "^1.9.4",
     "maplibre-gl": "^4.7.1"

@@ -2,7 +2,7 @@
 
 > 這裡歸哪個派出所管？
 
-**網址：https://cop.asdtw.org/**
+**網址：https://cop.asdtw.org/**（介紹頁：https://cop.asdtw.org/about/）
 
 手機優先的網頁：定位使用者現在的位置，查出這裡歸哪個派出所（分駐所）、哪個分局管，並在地圖上畫出轄區範圍。也可以直接點地圖上任何地方查詢。
 
@@ -15,7 +15,7 @@
 - 緊急報案：每個查詢結果都有 110 按鈕，以及**查詢地點所在縣市**的簡訊報案專線（預先填好地點，給聽語障人士或不方便出聲的人使用）；「關於」裡列出全部 22 個縣市的號碼和警政署「110視訊報案」App。
 - 可以分享查詢結果：分享連結是網址後面加上 `#緯度,經度`，打開就會查同一個位置（只有按「分享」時才會產生）。
 - 點在海邊、河口、港區等村里界外的地方（點地圖 500 公尺內；定位則依誤差放寬到最多 2 公里），會改用最近的村里查詢並註明。定位誤差超過 500 公尺時會提醒結果可能不準。
-- 可加到手機主畫面當 App 用；有離線快取，第二次打開更快，沒網路時也能查看過的縣市（底圖除外）。
+- Android 手機可以[下載 App（APK）](https://github.com/ivantw829/guanqu/releases/latest/download/guanqu.apk)，每次開啟時會自動檢查有沒有新版本。網頁也可加到手機主畫面當 App 用；有離線快取，第二次打開更快，沒網路時也能查看過的縣市（底圖除外）。
 - 支援臺灣本島、澎湖、金門、馬祖。
 - 預設底圖是 [OpenFreeMap](https://openfreemap.org/) 的 Positron 向量地圖（標籤改成只顯示中文），可切換成 Liberty、國土測繪中心電子地圖或衛星影像；裝置不支援 WebGL 時自動改用國土測繪中心電子地圖。
 
@@ -71,6 +71,33 @@ npm run screenshots    # 重新產生 README 截圖與分享預覽圖的手機�
 - 簡訊報案號碼偶爾會調整，請定期對照警政署頁面更新 `public/app.js` 的 `SMS`。
 - Leaflet、MapLibre GL 與 maplibre-gl-leaflet 放在 `public/vendor/`（`npm run vendor` 從 node_modules 複製），不依賴外部 CDN。
 
+### Android App
+
+App 是用 [Capacitor](https://capacitorjs.com/) 把 `public/` 的網頁打包進 APK（`android/`），地圖底圖以外的資料都在手機裡。和網頁版的差別寫在 `app.js` 的「Android App」段落：
+
+- 分享連結、文字頁（`c/` `t/` `s/`，沒有打包進 App）一律指向 `https://cop.asdtw.org/`，用瀏覽器開。
+- 分享改用 Android 的分享選單；返回鍵先關對話框，沒有對話框才離開 App；不註冊 service worker。
+- 每次開啟時向 GitHub API 查 `releases/latest`，tag 版本比 App 新、而且附有 `.apk` 檔，就跳出更新提示，按「下載更新」用瀏覽器下載安裝檔。查不到（沒網路、GitHub 限流）就不提示。「關於」裡也能手動檢查。
+
+**發新版**：版本號以 `package.json` 的 `version` 為準（Gradle 會讀它當 versionName，versionCode 是 `x*10000 + y*100 + z`）。
+
+```bash
+npm version patch          # 例如 1.0.0 → 1.0.1，自動 commit 並打 tag v1.0.1
+git push --follow-tags     # GitHub Actions（.github/workflows/android.yml）打包、簽章，建立 Release 並附上 guanqu.apk
+```
+
+資料或網頁更新後，網頁版推到 `main` 就生效，App 則要發新版才會更新。
+
+**簽章金鑰**：每一版都必須用同一把金鑰簽章，手機才能直接覆蓋安裝。金鑰放在 GitHub repository secrets：`ANDROID_KEYSTORE_BASE64`（keystore 檔的 base64）、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS`、`ANDROID_KEY_PASSWORD`。沒有設定時發版流程會直接失敗。keystore 檔請另外備份，遺失就只能請使用者解除安裝後重裝。
+
+**本機打包**（需要 JDK 21 與 Android SDK）：
+
+```bash
+npm run apk                # debug 版 guanqu-debug.apk，自己測試用
+npm run apk -- release     # 正式版 guanqu.apk，需要 android/keystore.properties（storeFile、storePassword、keyAlias、keyPassword）
+npm run app:icons          # 從 scripts/brand/ 重新產生 App 圖示與啟動畫面（需要 macOS 的 Google Chrome）
+```
+
 ### 檔案
 
 ```
@@ -79,13 +106,19 @@ public/
   sw.js                             離線快取（service worker）
   404.html  robots.txt
   pages.css                         文字頁的樣式
+  about/                            專案介紹頁（手寫，不是 build-pages 產生的）
   c/  t/  s/  sitemap.xml           build-pages 產生的文字頁與網站地圖（不進 git）
   data/index.json                   各縣市範圍
   data/stations.json                全部警察單位
   data/v/<縣市代碼>.json             村里面＋推估的負責派出所
   data/z/<縣市代碼>.json             依派出所合併後的轄區面
+android/                            Capacitor 的 Android 專案（npx cap sync 會把 app-www/ 複製進去）
+capacitor.config.json               App 名稱、套件名稱 org.asdtw.cop
+assets/                             App 圖示與啟動畫面的原圖（npm run app:icons 產生）
 scripts/
-  brand/                            logo 原始檔與 build.sh（產生 favicon、主畫面圖示、og-image.jpg）
+  brand/                            logo 原始檔與 build.sh（產生 favicon、主畫面圖示、og-image.jpg）、android.sh（App 圖示）
+  build-app.mjs                     把 public/ 複製成 App 用的 app-www/（去掉文字頁、service worker）
+  build-apk.sh                      本機打包 APK
   fetch-data.sh                     下載原始資料
   build-data.mjs                    座標轉換、村里歸屬推估、簡化與切檔（用 mapshaper、proj4）
   check-data.mjs                    檢查 public/data/（npm run check 和 CI 會跑）

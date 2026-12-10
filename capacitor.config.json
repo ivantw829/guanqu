@@ -1,0 +1,10 @@
+{
+  "appId": "org.asdtw.cop",
+  "appName": "找管區",
+  "webDir": "app-www",
+  "backgroundColor": "#3a3a3c",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": false
+  }
+}

@@ -116,6 +116,7 @@ body.sheet-expanded { --sheet-h: calc(var(--vh) * .82); }
 .btn-secondary { background: var(--blue-soft); color: var(--navy-2); }
 .btn-danger { background: var(--red); color: #fff; }
 .btn-block { width: 100%; }
+dialog .update-btn { margin: 12px 0 8px; }
 .btn-ghost { background: transparent; color: var(--ink-2); border: 1px solid var(--line); min-height: 40px; font-size: 14px; }
 .btn:hover { filter: brightness(.96); }
 .btn:active { filter: brightness(.9); }

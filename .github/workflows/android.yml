@@ -1,0 +1,103 @@
+# 打包 Android App 並發布到 GitHub Releases
+#
+# 發新版：改 package.json 的 version，推一個同名的 tag，例如
+#   npm version patch      # 1.0.0 → 1.0.1，會自動 commit 並打上 tag v1.0.1
+#   git push --follow-tags
+# 這個流程會打包簽章過的 guanqu.apk，建立 Release v1.0.1 並附上 APK。
+# App 每次開啟時會查最新的 Release，比目前版本新就提示下載。
+#
+# 需要的 repository secrets（Settings → Secrets and variables → Actions）：
+#   ANDROID_KEYSTORE_BASE64   正式簽章 keystore 檔的 base64
+#   ANDROID_KEYSTORE_PASSWORD keystore 密碼
+#   ANDROID_KEY_ALIAS         金鑰別名
+#   ANDROID_KEY_PASSWORD      金鑰密碼
+# 每一版都要用同一把金鑰簽章，手機才能直接覆蓋安裝；金鑰遺失就只能請使用者解除安裝後重裝。
+#
+# 手動執行（workflow_dispatch）只會打包，APK 放在這次執行的 Artifacts，不會發布。
+name: Android App
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # 版本說明要列出上一版到這一版之間的 commit
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: 確認 tag 和 package.json 的版本一致
+        if: github.ref_type == 'tag'
+        run: |
+          v="v$(node -p "require('./package.json').version")"
+          if [ "$v" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::tag 是 $GITHUB_REF_NAME，但 package.json 的版本是 $v"
+            exit 1
+          fi
+
+      - run: npm ci
+      - run: npm run check
+      - run: npm run app:www
+      - run: npx cap sync android
+
+      - name: 還原簽章金鑰
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "::error::沒有設定 ANDROID_KEYSTORE_BASE64，不能打包正式版（簽章不一致的 APK 無法覆蓋安裝）"
+            exit 1
+          fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/release.keystore
+
+      - name: 打包 APK
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_FILE: release.keystore
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          ./gradlew --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk ../guanqu.apk
+          rm -f release.keystore
+
+      - name: 發布 Release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # 版本說明：上一個 tag 之後的 commit 標題（去掉 feat:、fix: 之類的前綴和 npm version 的版本號 commit），App 的更新提示會顯示前幾行
+        run: |
+          prev="$(git describe --tags --abbrev=0 "$GITHUB_REF_NAME^" 2>/dev/null || true)"
+          git log --no-merges --pretty='%s' ${prev:+"$prev.."}"$GITHUB_REF_NAME" \
+            | grep -vE '^v?[0-9]+\.[0-9]+\.[0-9]+$' \
+            | sed -E 's/^[a-z]+(\([^)]*\))?!?: //; s/^/- /' > notes.md || true
+          [ -s notes.md ] || echo "- 例行更新" > notes.md
+          gh release create "$GITHUB_REF_NAME" guanqu.apk --title "找管區 $GITHUB_REF_NAME" --notes-file notes.md --latest
+
+      - if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v7
+        with:
+          name: guanqu-apk
+          path: guanqu.apk

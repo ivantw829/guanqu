@@ -6,3 +6,10 @@ public/c/
 public/t/
 public/s/
 public/sitemap.xml
+
+# Android App：npm run app:www 產生的內建網頁、Gradle 建置產物
+app-www/
+*.apk
+*.keystore
+*.jks
+keystore.properties
