@@ -42,6 +42,7 @@
 - [技術架構](#技術架構)
 - [本地開發](#本地開發)
 - [部署與發版](#部署與發版)
+- [贊助作者](#贊助作者)
 - [授權](#授權)
 
 ## 功能
@@ -205,6 +206,10 @@ git push --follow-tags   # 推送 commit 與 tag
 推上 tag 之後，[android.yml](./.github/workflows/android.yml) 會打包並簽章 APK，建立對應的 GitHub Release 並附上 `guanqu.apk`，版本說明是上一版之後的 commit 標題，已安裝的 App 下次開啟時就會提示更新。網頁或資料更新後，網頁版推到 `main` 就會生效，App 則要發新版才會更新。
 
 每一版 APK 都必須用同一把金鑰簽章，手機才能直接覆蓋安裝。金鑰存在 GitHub repository secrets 的 `ANDROID_KEYSTORE_BASE64`、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS` 與 `ANDROID_KEY_PASSWORD`，沒有設定時發版流程會直接失敗，keystore 檔也請另外備份，遺失的話，使用者只能解除安裝後重裝新版。
+
+## 贊助作者
+
+找管區免費使用。覺得好用的話，歡迎[贊助作者](https://me.asdtw.org/sponsor)。
 
 ## 授權
 
