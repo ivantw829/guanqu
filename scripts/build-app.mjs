@@ -2,9 +2,11 @@
 // 去掉 App 用不到的東西：給搜尋引擎的文字頁（c/ t/ s/）和介紹頁（about/），App 裡改連到網站；
 // sitemap.xml、robots.txt、404.html、分享預覽圖，以及 service worker（App 內建檔案就是離線版）。
 import { cpSync, rmSync, existsSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('..', import.meta.url).pathname;
+// 用 fileURLToPath：專案放在含中文或空白的路徑時，URL 的 pathname 會是編碼過的字串
+const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const src = join(root, 'public');
 const out = join(root, 'app-www');
 const SKIP = new Set(['c', 't', 's', 'about', 'sitemap.xml', 'robots.txt', '404.html', 'og-image.jpg', 'sw.js', 'CNAME']);
