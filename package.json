@@ -14,7 +14,8 @@
     "app:www": "node scripts/build-app.mjs",
     "app:icons": "scripts/brand/android.sh",
     "apk": "scripts/build-apk.sh",
-    "check": "node --check public/app.js && node --check public/sw.js && node --check scripts/build-data.mjs && node --check scripts/check-data.mjs && node --check scripts/build-pages.mjs && node --check scripts/build-app.mjs && node --check scripts/brand/qr.mjs && node scripts/check-data.mjs"
+    "test": "node --test test/*.test.mjs",
+    "check": "node --check public/app.js && node --check public/sw.js && node --check scripts/build-data.mjs && node --check scripts/check-data.mjs && node --check scripts/build-pages.mjs && node --check scripts/build-app.mjs && node --check scripts/brand/qr.mjs && node scripts/check-data.mjs && npm test"
   },
   "author": "",
   "license": "MIT",

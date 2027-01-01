@@ -67,7 +67,7 @@
 ### 地圖與離線
 
 - 預設底圖是 [OpenFreeMap](https://openfreemap.org/) 的 Positron 向量地圖，標籤只顯示中文，也可以切換成 Liberty、國土測繪中心電子地圖或衛星影像。裝置不支援 WebGL 時，會自動改用國土測繪中心電子地圖。
-- 網頁版有離線快取，第二次開啟更快，沒有網路時也能查詢看過的縣市（底圖除外）。Android App 把網頁和全部資料都打包在安裝檔裡。
+- 網頁版有離線快取，第二次開啟更快，沒有網路或訊號很差時也能查詢看過的縣市（底圖除外）。Android App 把網頁和全部資料都打包在安裝檔裡。
 
 ## 安裝與使用
 
@@ -154,6 +154,7 @@ scripts/
 ├── build-app.mjs                   把 public/ 整理成 App 用的 app-www/
 ├── build-apk.sh                    本機打包 APK
 └── screenshots.mjs                 產生 README 截圖與分享預覽圖的手機畫面
+test/                               測試（Node.js 內建的 test runner，不需要另外安裝套件）
 ```
 
 `public/data/` 裡，`index.json` 記錄各縣市範圍，`stations.json` 是全部警察單位，`v/<縣市代碼>.json` 是村里面與推估的負責派出所，`z/<縣市代碼>.json` 是依派出所合併後的轄區面。網頁只會載入需要的縣市。
@@ -172,7 +173,8 @@ npm run serve        # 啟動本機伺服器 http://localhost:8730/
 | 指令 | 說明 |
 | :--- | :--- |
 | `npm run serve` | 用 Python 在 8730 埠啟動本機伺服器 |
-| `npm run check` | 檢查 JavaScript 語法，並確認 `public/data/` 的資料完整、彼此對得上 |
+| `npm run check` | 檢查 JavaScript 語法，確認 `public/data/` 的資料完整、彼此對得上，並執行測試 |
+| `npm test` | 執行 `test/` 裡的測試（電話格式、分享連結、轄區查詢、離線快取、App 打包） |
 | `npm run build-data` | 產生 `public/data/`（約 10 MB），接著執行 `build-pages` |
 | `npm run build-pages` | 從 `public/data/` 產生縣市、鄉鎮市區、分局與派出所的文字頁和 `sitemap.xml` |
 | `npm run vendor` | 從 `node_modules` 複製 Leaflet 與 MapLibre GL 到 `public/vendor/` |
