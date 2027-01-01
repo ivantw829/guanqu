@@ -134,8 +134,8 @@
   // 頁面開著很久（例如加到主畫面後一直放在背景）又回到前景時，檢查資料有沒有更新。
   // 資料一換版，各檔的派出所編號就可能不同，要整組重新載入，不能新舊混用
   let checkedAt = Date.now();
-  document.addEventListener('visibilitychange', async () => {
-    if (document.visibilityState !== 'visible' || !INDEX || Date.now() - checkedAt < 3600e3) return;
+  async function refreshData() {
+    if (!INDEX) return;
     checkedAt = Date.now();
     try {
       const r = await fetch('data/index.json', { cache: 'no-cache' });
@@ -148,6 +148,13 @@
       layers.stations.clearLayers();
       await ready();
     } catch { /* 沒網路就先用原本的資料 */ }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && Date.now() - checkedAt >= 3600e3) refreshData();
+  });
+  // 網路太慢時 service worker 會先給快取的 index.json；之後才收到新版的話會通知這裡換資料
+  navigator.serviceWorker?.addEventListener('message', (e) => {
+    if (e.data === 'data-updated') refreshData();
   });
 
   async function villagesOf(code) {
@@ -365,19 +372,24 @@
     }
   }
 
-  async function drawSelection(village, station, point, accuracy, fromGps) {
+  // 轄區面：要等 z/ 的檔案下載完才畫得出來
+  async function drawZone(village, station, point, isCurrent) {
+    const zones = await getJSON(dataUrl(`z/${village.properties.c}.json`));
+    if (!isCurrent()) return;
+    const zone = zones.features.find((f) => f.properties.s === station.id);
+    if (!zone) return;
+    const zoneLayer = L.geoJSON(zone, {
+      interactive: false,
+      style: { color: COLOR.blue, weight: 3.5, opacity: .95, fillColor: COLOR.blue, fillOpacity: .16 },
+    }).addTo(layers.selected);
+    fitTo(point, station, zoneLayer);
+  }
+
+  // 村里、派出所和查詢位置：不用再下載東西，查到結果就能馬上畫
+  function drawSelection(village, station, point, accuracy, fromGps) {
     layers.selected.clearLayers();
     layers.me.clearLayers();
 
-    const zones = await getJSON(dataUrl(`z/${village.properties.c}.json`));
-    const zone = zones.features.find((f) => f.properties.s === station.id);
-    let zoneLayer = null;
-    if (zone) {
-      zoneLayer = L.geoJSON(zone, {
-        interactive: false,
-        style: { color: COLOR.blue, weight: 3.5, opacity: .95, fillColor: COLOR.blue, fillOpacity: .16 },
-      }).addTo(layers.selected);
-    }
     L.geoJSON(village, {
       interactive: false,
       style: { color: COLOR.navy, weight: 1.6, dashArray: '5 5', fill: false },
@@ -400,7 +412,11 @@
       }).addTo(layers.me);
     }
 
-    // 讓使用者位置、派出所、轄區都看得到；手機上要扣掉下方資訊卡
+    fitTo(point, station);
+  }
+
+  // 讓使用者位置、派出所、轄區都看得到；手機上要扣掉下方資訊卡
+  function fitTo(point, station, zoneLayer) {
     const bounds = L.latLngBounds([point, [station.lat, station.lng]]);
     if (zoneLayer) bounds.extend(zoneLayer.getBounds());
     map.fitBounds(bounds, { ...fitPadding(), maxZoom: 16 });
@@ -659,10 +675,16 @@
       }
       const { village, off } = found;
       const station = stationFor(village, lat, lng);
-      await drawCounty(village.properties.c);
-      if (id !== queryId) return;
       showResult(village, station, [lat, lng], { fromGps, accuracy, fromHash, off });
-      await drawSelection(village, station, [lat, lng], accuracy, fromGps);
+      drawSelection(village, station, [lat, lng], accuracy, fromGps);
+      // 答案已經顯示了，轄區面下載失敗只影響地圖，不要蓋掉查詢結果
+      try {
+        await drawCounty(village.properties.c);
+        await drawZone(village, station, [lat, lng], () => id === queryId);
+      } catch (err) {
+        console.warn('轄區範圍載入失敗', err);
+        if (id === queryId) toast('地圖上的轄區範圍載入失敗，查詢結果不受影響');
+      }
     } catch (err) {
       console.error(err);
       if (id === queryId) showError('資料載入失敗', '請檢查網路連線後再試一次。');
